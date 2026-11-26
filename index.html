@@ -680,6 +680,7 @@ table.thead-oculto thead{visibility:hidden;}
         <hr>
         <button onclick="configurarGitHub()">⚙️ Config. GitHub</button>
         <button onclick="sincronizarGitHub(true)">☁️ Sincronizar GitHub</button>
+        <button onclick="traerCambiosDeNube(true)">⬇️ Traer cambios de GitHub</button>
         <hr>
         <button onclick="resetearDatos()" class="btn-peligro">🗑️ Restablecer originales</button>
       </div>
@@ -698,7 +699,7 @@ table.thead-oculto thead{visibility:hidden;}
   <!-- INSTRUCCIONES (ocultas por defecto) -->
   <div class="intro" id="boxInstrucciones" style="display: none;">
     <h3>Instrucciones</h3>
-    <p>Selecciona el <strong>mes</strong> en la lista <strong>📅 Período</strong>: cada mes guarda su propia información, así que puedes volver a un mes anterior cuando quieras y lo verás tal como lo dejaste. Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado). El encabezado de la tabla queda <strong>fijo</strong> al desplazarte. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal y <strong>📊 Exportar Excel</strong> descarga un archivo .xlsx.</p>
+    <p>Selecciona el <strong>mes</strong> en la lista <strong>📅 Período</strong>: cada mes guarda su propia información, así que puedes volver a un mes anterior cuando quieras y lo verás tal como lo dejaste. Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado). El encabezado de la tabla queda <strong>fijo</strong> al desplazarte. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal y <strong>📊 Exportar Excel</strong> descarga un archivo .xlsx. Si conectas un <strong>repositorio de GitHub privado</strong> (⚙️ Config. GitHub), tus datos aparecerán <strong>iguales en todos tus dispositivos</strong> y se actualizarán solos.</p>
   </div>
 
   <!-- MODAL CONFIGURACIÓN GITHUB -->
@@ -708,7 +709,7 @@ table.thead-oculto thead{visibility:hidden;}
         <h3>⚙️ Configurar Sincronización con GitHub</h3>
         <button class="modal-close" onclick="cerrarConfigGitHub()" aria-label="Cerrar">×</button>
       </div>
-      <p class="modal-desc">Para guardar y sincronizar automáticamente tus datos en tu repositorio de GitHub de forma gratuita (<code>datos-salario.json</code>), ingresa los siguientes datos. Se guardan únicamente en este navegador:</p>
+      <p class="modal-desc">Conecta esta app con un <strong>repositorio de GitHub privado</strong> para guardar tus datos (<code>datos-salario.json</code>) y verlos iguales desde cualquier dispositivo. La conexión se guarda únicamente en este navegador:</p>
 
       <label class="field">
         <span>Usuario / Organización de GitHub:</span>
@@ -727,6 +728,12 @@ table.thead-oculto thead{visibility:hidden;}
         <input type="password" id="ghToken" placeholder="github_pat_... o ghp_...">
         <small>En GitHub: Settings &gt; Developer settings &gt; Personal access tokens (Fine-grained con permiso <em>Contents: Read and write</em> en este repo, o Classic con permiso <code>repo</code>).</small>
       </label>
+
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn btn-gris" onclick="copiarConexion()">🔗 Copiar conexión</button>
+        <button class="btn btn-gris" onclick="pegarConexion()">📋 Pegar conexión</button>
+      </div>
+      <p class="modal-desc" style="margin-top:8px;">Usa <strong>Copiar conexión</strong> en este equipo y <strong>Pegar conexión</strong> en el otro para configurarlo en segundos (el código incluye tu token; no lo compartas con nadie).</p>
 
       <div class="modal-footer">
         <button class="btn btn-rojo" onclick="desconectarGitHub()">Desconectar</button>
@@ -794,7 +801,7 @@ table.thead-oculto thead{visibility:hidden;}
       </div>
     </div>
     <div class="nota">
-      <strong>Nota:</strong> La columna <strong>Sin Salario</strong> se calcula como <em>Trabajadores − Trab. con Salario</em>. Los cambios se guardan automáticamente en este navegador y se sincronizan con <strong>GitHub</strong> (<code>datos-salario.json</code>) si está configurado, abriendo siempre en el último estado guardado. El botón <strong>📊 Exportar Excel</strong> descarga un archivo .xlsx.
+      <strong>Nota:</strong> La columna <strong>Sin Salario</strong> se calcula como <em>Trabajadores − Trab. con Salario</em>. Los cambios se guardan automáticamente en este navegador y, si conectas GitHub, se sincronizan entre todos tus dispositivos (el mes que editas gana y los demás se mezclan solos). El botón <strong>📊 Exportar Excel</strong> descarga un archivo .xlsx.
     </div>
   </div>
 
@@ -1427,6 +1434,38 @@ function guardarConfigGitHub() {
   sincronizarGitHub(true);
 }
 
+// Código de conexión para configurar otros dispositivos en segundos
+function codificarConexion(cfg) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+}
+function copiarConexion() {
+  const cfg = getConfigGitHub();
+  const enPantalla = {
+    user: document.getElementById("ghUser").value.trim(),
+    repo: document.getElementById("ghRepo").value.trim(),
+    branch: document.getElementById("ghBranch").value.trim() || "main",
+    token: document.getElementById("ghToken").value.trim()
+  };
+  const usar = (cfg.user && cfg.repo && cfg.token) ? cfg : enPantalla;
+  if (!usar.user || !usar.repo || !usar.token) { alert("Completa Usuario, Repositorio y Token (o guarda primero la configuración)."); return; }
+  prompt("Código de conexión. Cópialo y pégalo en el otro dispositivo:", codificarConexion(usar));
+}
+function pegarConexion() {
+  const code = prompt("Pega aquí el código de conexión que copiaste del otro dispositivo:");
+  if (!code) return;
+  try {
+    const cfg = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    if (!cfg.user || !cfg.repo || !cfg.token) throw new Error("incompleto");
+    document.getElementById("ghUser").value = cfg.user;
+    document.getElementById("ghRepo").value = cfg.repo;
+    document.getElementById("ghBranch").value = cfg.branch || "main";
+    document.getElementById("ghToken").value = cfg.token;
+    alert("Datos cargados. Pulsa 'Guardar y Sincronizar' para conectar en este dispositivo.");
+  } catch (e) {
+    alert("El código de conexión no es válido.");
+  }
+}
+
 function desconectarGitHub() {
   if (confirm("¿Estás seguro de que quieres desconectar GitHub? Se borrarán las credenciales guardadas en este navegador.")) {
     localStorage.removeItem(GH_CONFIG_KEY);
@@ -1453,56 +1492,82 @@ async function sincronizarGitHub(mostrarAlertas = false) {
   setSyncPillState("syncing", "Subiendo a GitHub...");
 
   const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${DATA_FILENAME}`;
-  
+  if (window._sincroEnCurso) return;
   try {
+    window._sincroEnCurso = true;
     persistirMesesLocal();
-    // 1. Intentar cargar primero (Pull / Descargar último estado remoto)
-    let sha = null;
-    let remoteData = null;
-    const getRes = await fetch(apiUrl + `?ref=${cfg.branch}`, {
-      headers: { "Authorization": `token ${cfg.token}`, "Accept": "vnd.github.v3+json" }
-    });
 
-    if (getRes.ok) {
-      const fileData = await getRes.json();
-      sha = fileData.sha;
-      const decoded = decodeURIComponent(escape(atob(fileData.content)));
-      remoteData = JSON.parse(decoded);
+    const cabeceras = { "Authorization": `token ${cfg.token}`, "Accept": "vnd.github.v3+json" };
+
+    // Lee el estado remoto (sha + datos). 404 = el archivo todavía no existe.
+    async function leerRemoto() {
+      const r = await fetch(apiUrl + `?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers: cabeceras });
+      if (r.status === 404) return { sha: null, remoto: null };
+      if (!r.ok) throw new Error("No se pudo leer de GitHub (HTTP " + r.status + ")");
+      const fd = await r.json();
+      const decoded = decodeURIComponent(escape(atob(fd.content)));
+      let remoto = null;
+      try { remoto = JSON.parse(decoded); } catch (err) { remoto = null; }
+      return { sha: fd.sha, remoto: remoto };
     }
-    
-    const jsonString = JSON.stringify(construirPayloadMeses(), null, 2);
-    const contentEncoded = btoa(unescape(encodeURIComponent(jsonString)));
 
-    const putBody = {
-      message: "Disponibilidad de salario " + periodoTexto() + " - " + new Date().toLocaleString("es-CU"),
-      content: contentEncoded,
-      branch: cfg.branch
-    };
-    if (sha) putBody.sha = sha;
+    // 1) Traer y MEZCLAR antes de subir: el mes que editas aquí gana; los demás, el más reciente.
+    let { sha, remoto } = await leerRemoto();
+    if (remoto) {
+      const remotos = interpretarDatosRemotos(remoto);
+      if (remotos) fusionarMeses(remotos);
+    }
+    if (!meses[claveActual()]) meses[claveActual()] = { filas: filas, guardado: new Date().toISOString() };
 
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers: {
-        "Authorization": `token ${cfg.token}`,
-        "Content-Type": "application/json",
-        "Accept": "vnd.github.v3+json"
-      },
-      body: JSON.stringify(putBody)
-    });
+    // 2) Subir el estado mezclado, reintentando si otro dispositivo subió algo mientras tanto.
+    let ultimoError = null;
+    for (let intento = 0; intento < 3; intento++) {
+      const jsonString = JSON.stringify(construirPayloadMeses(), null, 2);
+      const putBody = {
+        message: "Disponibilidad de salario " + periodoTexto() + " - " + new Date().toLocaleString("es-CU"),
+        content: btoa(unescape(encodeURIComponent(jsonString))),
+        branch: cfg.branch
+      };
+      if (sha) putBody.sha = sha;
 
-    if (putRes.ok) {
-      localStorage.setItem(MESES_KEY, JSON.stringify(meses));
-      localStorage.setItem(MES_ACTUAL_KEY, JSON.stringify({ mes: mesActual, anio: anioActual }));
-      estado.textContent = "✔ Sincronizado con GitHub OK";
-      setSyncPillState("ok", "Sincronizado con GitHub ✓");
-      setTimeout(() => estado.classList.remove("visible"), 4000);
-      if (mostrarAlertas && !window._autoSyncDone) {
-        alert("¡Sincronización con GitHub exitosa! Los cambios se han guardado en tu repositorio.");
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          "Authorization": `token ${cfg.token}`,
+          "Content-Type": "application/json",
+          "Accept": "vnd.github.v3+json"
+        },
+        body: JSON.stringify(putBody)
+      });
+
+      if (putRes.ok) {
+        localStorage.setItem(MESES_KEY, JSON.stringify(meses));
+        localStorage.setItem(MES_ACTUAL_KEY, JSON.stringify({ mes: mesActual, anio: anioActual }));
+        estado.textContent = "✔ Sincronizado con GitHub OK";
+        setSyncPillState("ok", "Sincronizado con GitHub ✓");
+        setTimeout(() => estado.classList.remove("visible"), 4000);
+        if (mostrarAlertas && !window._autoSyncDone) {
+          alert("¡Sincronización con GitHub exitosa! Los cambios se han guardado en tu repositorio.");
+        }
+        return;
       }
-    } else {
-      const err = await putRes.json();
-      throw new Error(err.message || "Error al subir a GitHub");
+
+      // 409/422 = el archivo cambió en GitHub. Volver a leer, mezclar y reintentar.
+      if (putRes.status === 409 || putRes.status === 422) {
+        const refresco = await leerRemoto();
+        sha = refresco.sha;
+        if (refresco.remoto) {
+          const remotos = interpretarDatosRemotos(refresco.remoto);
+          if (remotos) fusionarMeses(remotos);
+        }
+        continue;
+      }
+
+      const err = await putRes.json().catch(() => ({}));
+      ultimoError = new Error(err.message || ("Error al subir a GitHub (HTTP " + putRes.status + ")"));
+      break;
     }
+    throw ultimoError || new Error("No se pudo sincronizar por conflictos repetidos con otro dispositivo.");
 
   } catch (e) {
     console.error(e);
@@ -1510,15 +1575,73 @@ async function sincronizarGitHub(mostrarAlertas = false) {
     setSyncPillState("error", "Error sincronización GitHub");
     setTimeout(() => estado.classList.remove("visible"), 4000);
     if (mostrarAlertas) {
-      alert("Error en la sincronización con GitHub: " + e.message + "\nVerifica que tu Token tenga permisos 'repo' y que el repositorio exista.");
+      alert("Error en la sincronización con GitHub: " + e.message + "\nVerifica que tu Token tenga permisos 'Contents: Read and write' y que el repositorio exista.");
     }
+  } finally {
+    window._sincroEnCurso = false;
   }
 }
 
+// Trae (pull) los cambios subidos desde otros dispositivos y los mezcla sin recargar.
+async function traerCambiosDeNube(manual) {
+  const cfg = getConfigGitHub();
+  if (!cfg.user || !cfg.repo || !cfg.token) {
+    if (manual) alert("Primero configura la conexión con GitHub (⚙️ Config. GitHub).");
+    return;
+  }
+  if (window._trayendo) return;
+  window._trayendo = true;
+  try {
+    const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${DATA_FILENAME}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+    const res = await fetch(apiUrl, { headers: { "Authorization": `token ${cfg.token}`, "Accept": "vnd.github.v3+json" } });
+    if (res.status === 404) { if (manual) mostrarEstadoMensaje("Aún no hay datos en la nube (" + periodoTexto() + ")", 3000); return; }
+    if (!res.ok) { if (manual) alert("No se pudieron traer los cambios (HTTP " + res.status + ")."); return; }
+
+    const fd = await res.json();
+    const remoto = JSON.parse(decodeURIComponent(escape(atob(fd.content))));
+    const remotos = interpretarDatosRemotos(remoto);
+    if (!remotos) return;
+
+    const clave = claveActual();
+    const local = meses[clave];
+    const rival = remotos[clave];
+    const rivalNuevo = rival && rival.guardado && (!local || !local.guardado || Date.parse(rival.guardado) > Date.parse(local.guardado));
+
+    // Si acabas de editar este mes, en el refresco automático no lo pisamos.
+    let excluir = null;
+    if (rivalNuevo && !manual && (Date.now() - ultimaEdicion) < 6000) {
+      excluir = clave;
+      setSyncPillState("pending", "Hay cambios nuevos en la nube");
+    }
+
+    fusionarMeses(remotos, excluir);
+
+    if (rivalNuevo && !excluir) {
+      filas = meses[clave].filas;
+      renderizar();
+    }
+    persistirMesesLocal();
+    if (manual || (rivalNuevo && !excluir)) {
+      mostrarEstadoMensaje("✔ Datos actualizados desde GitHub (" + periodoTexto() + ")", 3000);
+    }
+  } catch (e) {
+    console.warn("No se pudieron traer cambios:", e);
+    if (manual) alert("Error al traer cambios: " + e.message);
+  } finally {
+    window._trayendo = false;
+  }
+}
+
+// Refresco automático: al volver a la ventana y cada minuto.
+window.addEventListener("focus", () => traerCambiosDeNube(false));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") traerCambiosDeNube(false); });
+setInterval(() => { if (document.visibilityState !== "hidden") traerCambiosDeNube(false); }, 60000);
+
 // Fusiona meses remotos con los locales (gana el más reciente por fecha de guardado)
-function fusionarMeses(remotos) {
+function fusionarMeses(remotos, excluirClave) {
   if (!remotos || typeof remotos !== "object") return;
   Object.keys(remotos).forEach(k => {
+    if (excluirClave && k === excluirClave) return;
     const r = remotos[k];
     if (!r || !Array.isArray(r.filas) || r.filas.length === 0) return;
     const l = meses[k];
@@ -1634,7 +1757,9 @@ window.addEventListener("beforeunload", () => {
 });
 
 let debounceTimer;
+let ultimaEdicion = 0;
 function persistirCambioAutomatico() {
+  ultimaEdicion = Date.now();
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     guardarDatos();
