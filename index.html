@@ -461,6 +461,48 @@
 
     tr, .ueb-row, .subtotal-row, .total-row { page-break-inside: avoid; }
   }
+
+  /* Menú desplegable de opciones */
+  .dropdown-container {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% + 4px);
+    background-color: #fff;
+    min-width: 230px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    z-index: 100;
+    border-radius: 6px;
+    padding: 6px 0;
+    border: 1px solid #ddd;
+  }
+  .dropdown-content button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #333;
+    border-radius: 0;
+    margin: 0;
+    box-shadow: none;
+    display: block;
+  }
+  .dropdown-content button:hover {
+    background-color: #f1f3f5;
+  }
+  .dropdown-content hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 4px 0;
+  }
 </style>
 </head>
 <body>
@@ -484,23 +526,34 @@
 
 <main>
 
-  <div class="intro">
-    <h3>Instrucciones</h3>
-    <p>Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado) para que al cerrar y volver a abrir la página siempre aparezca lo último que hiciste. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal. <strong>📊 Exportar Excel</strong> descarga la tabla en formato .xlsx.</p>
-  </div>
-
   <!-- BOTONES DE ACCIÓN -->
   <div class="acciones">
-    <button class="btn btn-morado" onclick="guardarDatos()">💾 Guardar Local</button>
-    <button class="btn btn-naranja" onclick="restaurarDatos()">📂 Restaurar Local</button>
     <button class="btn btn-azul" onclick="imprimir()">🖨️ Imprimir</button>
-    <button class="btn btn-verde" onclick="agregarFila()">+ Agregar fila a UEB</button>
-    <button class="btn btn-excel" onclick="exportarExcel()">📊 Exportar Excel</button>
-    <button class="btn btn-gris" onclick="configurarGitHub()">⚙️ Config. GitHub</button>
-    <button class="btn btn-azul" onclick="sincronizarGitHub(true)" style="background:#24292e;">☁️ Sincronizar GitHub</button>
-    <button class="btn btn-rojo" onclick="resetearDatos()">🗑️ Restablecer originales</button>
+    <button class="btn btn-gris" onclick="toggleInstrucciones()" id="btnToggleInstrucciones">📖 Instrucciones</button>
+
+    <div class="dropdown-container">
+      <button class="btn btn-morado" onclick="toggleMenuOpciones()">⚙️ Opciones ▾</button>
+      <div id="menuOpciones" class="dropdown-content" onclick="this.style.display='none'">
+        <button onclick="guardarDatos()">💾 Guardar Local</button>
+        <button onclick="restaurarDatos()">📂 Restaurar Local</button>
+        <button onclick="agregarFila()">+ Agregar fila a UEB</button>
+        <button onclick="exportarExcel()">📊 Exportar Excel</button>
+        <hr>
+        <button onclick="configurarGitHub()">⚙️ Config. GitHub</button>
+        <button onclick="sincronizarGitHub(true)">☁️ Sincronizar GitHub</button>
+        <hr>
+        <button onclick="resetearDatos()" style="color:#d9534f;">🗑️ Restablecer originales</button>
+      </div>
+    </div>
+
     <span class="sync-pill" id="syncPill" title="Estado de persistencia y sincronización"><i class="dot"></i><span id="syncPillTexto">Solo local</span></span>
     <span class="estado-guardado" id="estadoGuardado">✔ Datos guardados</span>
+  </div>
+
+  <!-- INSTRUCCIONES (ocultas por defecto) -->
+  <div class="intro" id="boxInstrucciones" style="display: none;">
+    <h3>Instrucciones</h3>
+    <p>Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado) para que al cerrar y volver a abrir la página siempre aparezca lo último que hiciste. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal. <strong>📊 Exportar Excel</strong> descarga la tabla en formato .xlsx.</p>
   </div>
 
   <!-- MODAL CONFIGURACIÓN GITHUB -->
@@ -508,7 +561,7 @@
     <div style="background:#fff; padding:25px; border-radius:10px; width:90%; max-width:500px; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
       <h3 style="color:var(--azul); margin-bottom:12px;">⚙️ Configurar Sincronización con GitHub</h3>
       <p style="font-size:0.85rem; color:#555; margin-bottom:15px;">Para guardar y sincronizar automáticamente tus datos en tu repositorio de GitHub de forma gratuita (<code>datos-salario.json</code>), ingresa los siguientes datos. Se guardan únicamente en este navegador:</p>
-      
+
       <div style="margin-bottom:12px;">
         <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Usuario / Organización de GitHub:</label>
         <input type="text" id="ghUser" placeholder="ej. tu-usuario" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; text-align:left;">
@@ -1290,8 +1343,29 @@ function persistirCambioAutomatico() {
   }, 1500);
 }
 
+function toggleInstrucciones() {
+  const box = document.getElementById("boxInstrucciones");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function toggleMenuOpciones() {
+  const menu = document.getElementById("menuOpciones");
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+// Cerrar menú al hacer clic fuera
+window.onclick = function(event) {
+  if (!event.target.matches('.btn')) {
+    const menu = document.getElementById("menuOpciones");
+    if (menu && menu.style.display === 'block') {
+      menu.style.display = 'none';
+    }
+  }
+}
+
 actualizarSyncPill();
 inicializarCargaAutomatica();
 
+</script>
 </body>
 </html>
