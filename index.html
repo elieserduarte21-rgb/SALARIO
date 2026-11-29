@@ -4,505 +4,613 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AGESP · Disponibilidad de Salario Mensual</title>
-<style>
-  :root{
-    --azul:#0b3d6b;
-    --azul-claro:#1e6fb8;
-    --rojo:#c8102e;
-    --gris:#f4f6f9;
-    --texto:#222;
-    --verde:#1e7a4a;
-    --amarillo:#f0ad4e;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
+<style>/* ============================================================
+   AGESP · Disponibilidad de Salario Mensual — Estilos modernos
+   (Solo estética. No se modifica la lógica de cálculo ni guardado.)
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  /* Paleta institucional refinada */
+  --azul:#0b2e52;
+  --azul-2:#14508c;
+  --azul-claro:#1d6fb8;
+  --cielo:#eef6ff;
+  --rojo:#d23b4e;
+  --verde:#16a34a;
+  --verde-claro:#e7f8ee;
+  --amarillo:#f59e0b;
+
+  /* Grises neutros */
+  --n-50:#f8fafc;
+  --n-100:#f1f5f9;
+  --n-200:#e2e8f0;
+  --n-300:#cbd5e1;
+  --n-400:#94a3b8;
+  --n-500:#64748b;
+  --n-600:#475569;
+  --n-700:#334155;
+  --n-900:#0f172a;
+
+  --gris:var(--n-100);
+  --texto:var(--n-900);
+
+  --radio-lg:18px;
+  --radio:14px;
+  --radio-md:10px;
+  --sombra:0 1px 2px rgba(15,23,42,.05), 0 6px 18px rgba(15,23,42,.06);
+  --sombra-lg:0 10px 32px rgba(15,23,42,.16);
+  --borde:1px solid var(--n-200);
+  --transicion:all .22s cubic-bezier(.4,0,.2,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--n-50);
+  color:var(--texto);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+:focus-visible{
+  outline:2px solid var(--azul-claro);
+  outline-offset:2px;
+}
+
+/* ===== ENCABEZADO ===== */
+header{
+  background:
+    radial-gradient(1100px 420px at 88% -12%, rgba(29,111,184,.45), transparent 62%),
+    radial-gradient(820px 360px at 4% 115%, rgba(210,59,78,.16), transparent 60%),
+    linear-gradient(135deg,#071a31 0%, var(--azul) 48%, var(--azul-2) 100%);
+  color:#fff;
+  padding:30px 24px 36px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.5px);
+  background-size:24px 24px;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 75%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 75%);
+  pointer-events:none;
+}
+.header-top{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+  position:relative;z-index:1;
+}
+.logo-container{
+  width:64px;height:64px;
+  background:linear-gradient(145deg,#ffffff,#e4f0fc);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 0 0 1px rgba(11,46,82,.08);
+}
+.logo-placeholder{
+  font-weight:800;font-size:1.05rem;color:var(--azul);
+  letter-spacing:.5px;text-align:center;line-height:1.08;
+}
+.empresa-nombre{text-align:left;}
+.empresa-nombre h1{font-size:1.6rem;font-weight:800;letter-spacing:-.01em;margin-bottom:3px;}
+.empresa-nombre p{font-size:.8rem;opacity:.88;font-weight:500;}
+header h2{
+  font-size:1.22rem;font-weight:700;margin-top:12px;
+  letter-spacing:-.01em;position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+}
+header .subtitulo{font-size:.85rem;margin-top:7px;opacity:.82;position:relative;z-index:1;}
+
+.mes-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.28);
+  padding:4px 14px;border-radius:999px;
+  font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  backdrop-filter:blur(6px);
+}
+.mes-badge::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:#7ce3a8;box-shadow:0 0 0 3px rgba(124,227,168,.25);
+}
+
+/* ===== CUERPO ===== */
+main{max-width:1360px;margin:0 auto;padding:22px 18px 32px;}
+
+.intro{
+  background:#fff;
+  border:var(--borde);
+  border-left:5px solid var(--rojo);
+  padding:16px 20px;
+  border-radius:var(--radio-md);
+  margin-bottom:20px;
+  box-shadow:var(--sombra);
+  font-size:.9rem;
+  animation:aparecer .35s ease;
+}
+.intro h3{color:var(--azul);margin-bottom:6px;font-size:1.05rem;font-weight:700;}
+.intro p{color:var(--n-600);}
+
+@keyframes aparecer{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ===== BARRA DE ACCIONES ===== */
+.acciones{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 18px;border:none;border-radius:999px;cursor:pointer;
+  font-weight:600;font-size:.85rem;font-family:inherit;
+  box-shadow:0 1px 2px rgba(15,23,42,.08);
+  transition:var(--transicion);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sombra-lg);}
+.btn:active{transform:translateY(0);}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(29,111,184,.4);}
+.btn-azul{background:linear-gradient(135deg,var(--azul),var(--azul-2));color:#fff;}
+.btn-azul:hover{background:linear-gradient(135deg,var(--azul-2),var(--azul-claro));}
+.btn-rojo{background:linear-gradient(135deg,#c81e3a,var(--rojo));color:#fff;}
+.btn-rojo:hover{background:linear-gradient(135deg,var(--rojo),#e05c6d);}
+.btn-verde{background:linear-gradient(135deg,#12804a,var(--verde));color:#fff;}
+.btn-verde:hover{background:linear-gradient(135deg,var(--verde),#25b857);}
+.btn-gris{background:var(--n-500);color:#fff;}
+.btn-gris:hover{background:var(--n-600);}
+.btn-naranja{background:linear-gradient(135deg,#d97b16,#f07f3c);color:#fff;}
+.btn-naranja:hover{background:linear-gradient(135deg,#f07f3c,#ff9a5c);}
+.btn-morado{background:linear-gradient(135deg,#5b3cc4,#7a5cff);color:#fff;}
+.btn-morado:hover{background:linear-gradient(135deg,#7a5cff,#9a80ff);}
+.btn-excel{background:linear-gradient(135deg,#1d6b41,#2a9d57);color:#fff;}
+.btn-excel:hover{background:linear-gradient(135deg,#2a9d57,#34c570);}
+
+/* ===== CONTROL DE FECHA / PERÍODO ===== */
+.acciones .periodo-control{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#fff;border:var(--borde);border-radius:999px;
+  padding:5px 6px 5px 14px;box-shadow:var(--sombra);
+  transition:var(--transicion);
+}
+.acciones .periodo-control:focus-within{box-shadow:0 0 0 3px rgba(29,111,184,.2);}
+.acciones .periodo-control > span{
+  font-size:.78rem;font-weight:700;color:var(--n-500);white-space:nowrap;
+}
+.acciones .periodo-control select{
+  border:none;background:transparent;color:var(--azul);
+  font-size:.85rem;font-weight:700;font-family:inherit;cursor:pointer;
+  padding:4px 6px;border-radius:999px;
+}
+.acciones .periodo-control select:focus{outline:none;background:var(--cielo);}
+
+/* ===== MENÚ DESPLEGABLE ===== */
+.dropdown-container{position:relative;display:inline-block;}
+.dropdown-content{
+  display:none;position:absolute;left:0;top:calc(100% + 9px);
+  background:#fff;min-width:258px;
+  box-shadow:var(--sombra-lg);z-index:100;
+  border-radius:var(--radio-md);padding:8px;
+  border:var(--borde);
+  animation:menuIn .16s ease;
+}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.98);}to{opacity:1;transform:none;}}
+.dropdown-content button{
+  width:100%;text-align:left;padding:10px 12px;background:none;border:none;
+  font-size:.85rem;font-weight:600;cursor:pointer;color:var(--n-700);
+  border-radius:8px;margin:0;box-shadow:none;display:block;
+  transition:var(--transicion);
+}
+.dropdown-content button:hover{background:var(--n-100);color:var(--azul);}
+.dropdown-content hr{border:none;border-top:1px solid var(--n-100);margin:7px 4px;}
+.dropdown-content .btn-peligro{color:var(--rojo);}
+.dropdown-content .btn-peligro:hover{background:#fdebec;color:#b91c1c;}
+
+/* ===== TABLA ===== */
+.tabla-wrapper{
+  overflow-x:auto;
+  background:#fff;
+  border:var(--borde);
+  border-radius:var(--radio);
+  box-shadow:var(--sombra);
+  margin-bottom:22px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.82rem;
+  min-width:980px;
+}
+thead{
+  background:linear-gradient(135deg,var(--azul),var(--azul-2));
+  color:#fff;
+  position:sticky;top:0;z-index:5;
+}
+thead th{
+  padding:12px 10px;
+  text-align:center;
+  font-weight:700;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  border-right:1px solid rgba(255,255,255,.13);
+  line-height:1.25;
+  white-space:nowrap;
+}
+thead th:last-child{border-right:none;}
+
+tbody td{
+  padding:7px 10px;
+  border-bottom:1px solid var(--n-100);
+  text-align:center;
+  vertical-align:middle;
+  color:var(--n-700);
+  font-weight:700;
+}
+/* Todos los números centrados y con cifras tabulares */
+tbody td:nth-child(2),
+tbody td:nth-child(3),
+tbody td:nth-child(4),
+tbody td:nth-child(5),
+tbody td:nth-child(6),
+tbody td:nth-child(7){text-align:center;font-variant-numeric:tabular-nums;}
+tbody tr:hover{background:var(--cielo);}
+
+/* Fila de grupo / UEB — azul institucional con barra de acento */
+.ueb-row{
+  background:linear-gradient(90deg,#dbe9fb,#eef6ff) !important;
+  font-weight:800;color:var(--azul);
+  border-top:1px solid var(--n-200);
+}
+.ueb-row td{
+  text-align:left !important;padding-left:16px;font-size:.83rem;
+  letter-spacing:.03em;color:var(--azul);text-transform:uppercase;
+  border-left:5px solid var(--azul-2);
+}
+
+/* Subtotal por grupo — ámbar para diferenciarlo claramente del grupo */
+.subtotal-row{
+  background:linear-gradient(90deg,#fff7e0,#ffefc0) !important;
+  font-weight:800;color:#8a5a00;
+  border-top:1px solid #f0d68f;
+  border-bottom:1px solid #f0d68f;
+}
+.subtotal-row td{font-size:.8rem;color:#8a5a00 !important;letter-spacing:.02em;}
+.subtotal-row td:first-child{
+  text-align:left !important;padding-left:16px;font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.07em;
+  border-left:5px solid var(--amarillo);
+}
+
+.total-row{
+  background:linear-gradient(135deg,var(--azul),var(--azul-2)) !important;
+  color:#fff !important;font-weight:800;font-size:.88rem;
+}
+.total-row td{text-align:center !important;padding:13px 10px;letter-spacing:.02em;color:#fff !important;}
+
+.direccion-row{
+  background:#fbfcfe !important;
+  font-style:italic;color:var(--n-500);
+}
+.direccion-row td{color:var(--n-500);}
+
+/* ===== CAMPOS DE ENTRADA ===== */
+input[type="number"], input[type="text"]{
+  width:100%;
+  padding:7px 10px;
+  border:1px solid var(--n-300);
+  border-radius:8px;
+  font-size:.8rem;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  font-family:inherit;
+  font-weight:700;
+  background:var(--n-50);
+  color:var(--n-900);
+  transition:var(--transicion);
+}
+input[type="number"]:hover, input[type="text"]:hover{border-color:var(--n-400);}
+input[type="number"]:focus, input[type="text"]:focus{
+  outline:none;border-color:var(--azul-claro);background:#fff;
+  box-shadow:0 0 0 3px rgba(29,111,184,.16);
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]{-moz-appearance:textfield;}
+input[type="text"].nombre-ueb{
+  text-align:left;font-weight:700;color:var(--azul);
+  background:transparent;border:none;font-size:.82rem;
+  padding:6px 4px;
+}
+input[type="text"].nombre-ueb:focus{
+  background:#fff;border:1px solid var(--azul-claro);
+  box-shadow:0 0 0 3px rgba(29,111,184,.16);
+}
+
+/* ===== BADGES Y ESTADOS ===== */
+.sin-salario{font-weight:700;color:var(--rojo);font-variant-numeric:tabular-nums;}
+.sin-salario.cero{color:var(--verde);}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 11px;border-radius:999px;
+  font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;}
+.badge-ok{background:var(--verde-claro);color:#157a3d;}
+.badge-ok::before{background:#22c55e;}
+.badge-warn{background:#fef4e5;color:#9a5b00;}
+.badge-warn::before{background:#f59e0b;}
+.badge-bad{background:#fdebec;color:#b91c1c;}
+.badge-bad::before{background:#ef4444;}
+
+/* ===== RESUMEN ===== */
+.resumen{
+  background:#fff;border:var(--borde);
+  border-radius:var(--radio);padding:22px;
+  box-shadow:var(--sombra);margin-bottom:20px;
+}
+.resumen h3{
+  color:var(--azul);margin-bottom:18px;font-size:1.05rem;font-weight:800;
+  display:flex;align-items:center;gap:10px;
+}
+.resumen h3::after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,var(--n-200),transparent);
+}
+.resumen-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(172px,1fr));
+  gap:14px;
+}
+.resumen-card{
+  background:var(--n-50);
+  border:var(--borde);
+  border-radius:var(--radio-md);
+  padding:16px 14px 14px;
+  position:relative;
+  overflow:hidden;
+  transition:var(--transicion);
+}
+.resumen-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--azul);
+}
+.resumen-card:hover{transform:translateY(-2px);box-shadow:var(--sombra-lg);}
+.resumen-card .label{
+  font-size:.7rem;color:var(--n-500);font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;
+}
+.resumen-card .valor{
+  font-size:1.35rem;font-weight:800;color:var(--azul);
+  font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.resumen-card .valor.rojo{color:var(--rojo);}
+.resumen-card .valor.verde{color:var(--verde);}
+
+.progress{
+  height:6px;background:var(--n-200);border-radius:999px;overflow:hidden;
+  margin-top:12px;
+}
+.progress-fill{
+  height:100%;width:0;border-radius:999px;
+  background:var(--verde);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+.progress-fill.warn{background:var(--amarillo);}
+.progress-fill.bad{background:var(--rojo);}
+
+.nota{
+  font-size:.8rem;color:var(--n-500);margin-top:16px;
+  padding:12px 14px;background:var(--n-50);
+  border-radius:var(--radio-md);border-left:3px solid var(--amarillo);
+  line-height:1.55;
+}
+.nota code{background:var(--n-100);padding:1px 6px;border-radius:5px;font-size:.75rem;color:var(--azul-2);}
+
+/* ===== FEEDBACK DE GUARDADO / SINCRONIZACIÓN ===== */
+.estado-guardado{
+  font-size:.8rem;color:var(--n-600);font-weight:600;margin-left:6px;
+  opacity:0;transition:opacity .3s;
+}
+.estado-guardado.visible{
+  opacity:1;background:var(--n-900);color:#fff;
+  padding:6px 14px;border-radius:999px;box-shadow:var(--sombra);
+}
+
+.sync-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:999px;font-size:.78rem;font-weight:600;
+  background:var(--n-100);color:var(--n-700);border:1px solid var(--n-200);
+}
+.sync-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--n-400);display:inline-block;flex:none;}
+.sync-pill.ok{background:var(--verde-claro);color:#157a3d;border-color:#bfe7d0;}
+.sync-pill.ok .dot{background:#22c55e;}
+.sync-pill.syncing{background:#fef4e5;color:#9a5b00;border-color:#fde0a8;}
+.sync-pill.syncing .dot{
+  background:transparent;border:2px solid rgba(245,158,11,.3);border-top-color:#f59e0b;
+  animation:giro .8s linear infinite;
+}
+@keyframes giro{to{transform:rotate(360deg);}}
+.sync-pill.pending{background:#eef6ff;color:#1d4ed8;border-color:#bfdbfe;}
+.sync-pill.pending .dot{background:#3b82f6;}
+.sync-pill.error{background:#fdebec;color:#b91c1c;border-color:#f7c6cc;}
+.sync-pill.error .dot{background:#ef4444;}
+
+/* ===== MODAL ===== */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(8,15,25,.55);z-index:999;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.modal-card{
+  background:#fff;padding:26px;border-radius:var(--radio-lg);
+  width:92%;max-width:520px;
+  box-shadow:0 24px 64px rgba(8,15,25,.38);
+  animation:modalIn .22s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.modal-header h3{color:var(--azul);font-size:1.08rem;font-weight:800;line-height:1.3;}
+.modal-close{
+  background:var(--n-100);border:none;width:34px;height:34px;flex:none;
+  border-radius:50%;font-size:1.35rem;line-height:1;cursor:pointer;
+  color:var(--n-500);transition:var(--transicion);display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--n-200);color:var(--n-900);transform:rotate(90deg);}
+.modal-desc{font-size:.85rem;color:var(--n-500);margin-bottom:18px;line-height:1.55;}
+.modal-desc code{background:var(--n-100);padding:1px 6px;border-radius:5px;font-size:.75rem;color:var(--azul-2);}
+.field{display:block;margin-bottom:14px;}
+.field > span{display:block;font-size:.78rem;font-weight:700;color:var(--n-700);margin-bottom:5px;}
+.field input{
+  width:100%;padding:9px 12px;border:1px solid var(--n-300);border-radius:10px;
+  font-size:.88rem;text-align:left;font-family:inherit;transition:var(--transicion);
+}
+.field input:focus{outline:none;border-color:var(--azul-claro);box-shadow:0 0 0 3px rgba(29,111,184,.16);}
+.field small{font-size:.74rem;color:var(--n-500);display:block;margin-top:5px;line-height:1.45;}
+.modal-footer{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:22px;flex-wrap:wrap;
+}
+.modal-footer .btn{font-size:.8rem;padding:8px 14px;}
+
+footer{
+  text-align:center;padding:22px;font-size:.8rem;color:var(--n-500);
+  background:#fff;margin-top:26px;border-top:1px solid var(--n-200);
+  line-height:1.7;
+}
+
+/* ===== ENCABEZADO DE TABLA FIJO AL HACER SCROLL ===== */
+.encabezado-fijo{
+  position:fixed;top:0;left:0;z-index:300;display:none;
+  overflow:hidden;
+  background:linear-gradient(135deg,var(--azul),var(--azul-2));
+  box-shadow:0 6px 20px rgba(15,23,42,.25);
+}
+.encabezado-fijo table{
+  width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;
+  will-change:transform;
+}
+table.thead-oculto thead{visibility:hidden;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:640px){
+  .empresa-nombre h1{font-size:1.25rem;}
+  .header-top{flex-direction:column;text-align:center;}
+  .empresa-nombre{text-align:center;}
+  header h2{font-size:1.05rem;}
+  .resumen-grid{grid-template-columns:repeat(2,1fr);}
+  .acciones{justify-content:center;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;}
+}
+
+/* ============================================================
+   IMPRESIÓN EN HOJA CARTA (8.5" × 11") HORIZONTAL
+   (Se conserva el mismo criterio: limpio, tinta negra)
+   ============================================================ */
+@media print {
+  @page { size: letter landscape; margin: 8mm 10mm; }
+
   body{
-    font-family:'Segoe UI',Arial,sans-serif;
-    background:var(--gris);
-    color:var(--texto);
-    line-height:1.5;
+    background:#fff !important;
+    font-family:Arial,sans-serif;
+    font-size:9pt;color:#000;width:100%;
   }
 
-  /* ===== ENCABEZADO ===== */
+  .intro,.acciones,.estado-guardado,.sync-pill,#modalGithub,footer,.nota,
+  .btn,button,.modal-overlay,.modal-card,.mes-badge,.progress,.encabezado-fijo{
+    display:none !important;
+  }
+  table.thead-oculto thead{visibility:visible !important;}
+
   header{
-    background:linear-gradient(135deg,var(--azul),var(--azul-claro));
-    color:#fff;
-    padding:25px 20px 30px;
-    text-align:center;
+    background:#fff !important;color:#000 !important;
+    padding:0 0 6px 0 !important;border-bottom:2px solid #000;
+    margin-bottom:6px;display:flex;align-items:center;
+    justify-content:space-between;text-align:left;
   }
-  .header-top{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:15px;
-    margin-bottom:10px;
-    flex-wrap:wrap;
-  }
+  header h1,header h2,header p{color:#000 !important;}
+  header::after{display:none !important;}
+  .header-top{display:flex;align-items:center;gap:10px;margin:0;}
   .logo-container{
-    width:60px;height:60px;
-    background:#fff;
-    border-radius:10px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    box-shadow:0 3px 10px rgba(0,0,0,.2);
-    overflow:hidden;
+    background:#fff !important;box-shadow:none !important;
+    border:1px solid #000;width:45px;height:45px;border-radius:6px;
   }
-  .logo-container img{width:100%;height:100%;object-fit:contain;padding:5px;}
-  .logo-placeholder{
-    font-weight:800;font-size:1rem;color:var(--azul);
-    letter-spacing:1px;text-align:center;line-height:1.1;
-  }
-  .empresa-nombre{text-align:left;}
-  .empresa-nombre h1{font-size:1.5rem;margin-bottom:2px;}
-  .empresa-nombre p{font-size:.8rem;opacity:.9;}
-  header h2{font-size:1.1rem;margin-top:8px;font-weight:500;opacity:.95;}
-  header .subtitulo{font-size:.85rem;margin-top:4px;opacity:.85;}
+  .logo-placeholder{color:#000 !important;font-size:.7rem;}
+  .empresa-nombre h1{font-size:1rem !important;}
+  .empresa-nombre p{font-size:.65rem !important;}
+  header h2{font-size:.85rem !important;margin:0 !important;}
+  header .subtitulo{font-size:.7rem !important;}
 
-  /* ===== CUERPO ===== */
-  main{max-width:1300px;margin:0 auto;padding:15px;}
-
-  .intro{
-    background:#fff;
-    border-left:5px solid var(--rojo);
-    padding:15px 20px;
-    border-radius:8px;
-    margin-bottom:20px;
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-    font-size:.9rem;
-  }
-  .intro h3{color:var(--azul);margin-bottom:6px;font-size:1.05rem;}
-
-  /* ===== TABLA ===== */
   .tabla-wrapper{
-    overflow-x:auto;
-    background:#fff;
-    border-radius:10px;
-    box-shadow:0 2px 10px rgba(0,0,0,.1);
-    margin-bottom:20px;
+    box-shadow:none !important;border:1px solid #000;
+    overflow:visible !important;width:100%;margin-bottom:6px;
   }
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:.82rem;
-    min-width:950px;
-  }
+  table{width:100% !important;min-width:0 !important;font-size:7.5pt;table-layout:fixed;border-collapse:collapse;}
   thead{
-    background:var(--azul);
-    color:#fff;
-    position:sticky;
-    top:0;
-    z-index:5;
+    background:#000 !important;color:#fff !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
   thead th{
-    padding:9px 6px;
-    text-align:center;
-    font-weight:600;
-    font-size:.75rem;
-    border-right:1px solid rgba(255,255,255,.2);
-    line-height:1.2;
+    background:#000 !important;color:#fff !important;
+    padding:4px 2px !important;font-size:7pt;
+    border:1px solid #333;word-wrap:break-word;white-space:normal;line-height:1.1;
   }
-  thead th:last-child{border-right:none;}
-
   tbody td{
-    padding:5px 6px;
-    border-bottom:1px solid #e0e6ed;
-    text-align:center;
-    vertical-align:middle;
+    padding:2px 3px !important;border:1px solid #999;font-size:7.5pt;line-height:1.2;
+    text-align:center !important;
   }
-  tbody tr:hover{background:#f0f6ff;}
+  tbody tr{background:#fff !important;}
 
-  .ueb-row{
-    background:#e8f0f8 !important;
-    font-weight:700;
-    color:var(--azul);
-  }
-  .ueb-row td{text-align:left;padding-left:12px;}
-
+  .ueb-row{background:#d0d8e8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .ueb-row td{font-size:7.5pt;text-align:left !important;}
   .subtotal-row{
-    background:#fff3cd !important;
-    font-weight:700;
-    color:#856404;
+    background:#ffe699 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700;
   }
-
   .total-row{
-    background:var(--azul) !important;
-    color:#fff !important;
-    font-weight:700;
-    font-size:.9rem;
+    background:#000 !important;color:#fff !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:8pt !important;
   }
-  .total-row td{text-align:center;padding:12px 6px;}
+  .total-row td{padding:5px 2px !important;text-align:center !important;}
+  .direccion-row{background:#fff !important;}
 
-  .direccion-row{
-    background:#f8f9fa !important;
-    font-style:italic;
-    color:#555;
+  input[type="number"],input[type="text"],input[type="text"].nombre-ueb{
+    border:none !important;background:transparent !important;padding:0 !important;
+    font-size:7.5pt !important;width:100% !important;text-align:center !important;color:#000 !important;
   }
+  input[type="text"].nombre-ueb{text-align:left !important;}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]{-moz-appearance:textfield;}
 
-  input[type="number"], input[type="text"]{
-    width:100%;
-    padding:4px 4px;
-    border:1px solid #ccc;
-    border-radius:4px;
-    font-size:.8rem;
-    text-align:center;
-    font-family:inherit;
-  }
-  input[type="number"]:focus, input[type="text"]:focus{
-    outline:none;
-    border-color:var(--azul-claro);
-    box-shadow:0 0 0 2px rgba(30,111,184,.2);
-  }
-  input[type="text"].nombre-ueb{
-    text-align:left;
-    font-weight:600;
-    color:var(--azul);
-    background:transparent;
-    border:none;
-    font-size:.82rem;
-  }
-  input[type="text"].nombre-ueb:focus{
-    background:#fff;
-    border:1px solid var(--azul-claro);
-  }
-
-  .sin-salario{
-    font-weight:700;
-    color:var(--rojo);
-  }
-  .sin-salario.cero{color:#28a745;}
-
-  /* ===== BOTONES ===== */
-  .acciones{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-bottom:20px;
-  }
-  .btn{
-    padding:8px 16px;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
-    font-weight:600;
-    font-size:.85rem;
-    transition:all .2s;
-  }
-  .btn-azul{background:var(--azul);color:#fff;}
-  .btn-azul:hover{background:var(--azul-claro);}
-  .btn-rojo{background:var(--rojo);color:#fff;}
-  .btn-rojo:hover{background:#a00d25;}
-  .btn-verde{background:var(--verde);color:#fff;}
-  .btn-verde:hover{background:#145c37;}
-  .btn-gris{background:#6c757d;color:#fff;}
-  .btn-gris:hover{background:#545b62;}
-  .btn-naranja{background:#e67e22;color:#fff;}
-  .btn-naranja:hover{background:#cf6d1a;}
-  .btn-morado{background:#6f42c1;color:#fff;}
-  .btn-morado:hover{background:#5a35a0;}
-  .btn-excel{background:#217346;color:#fff;}
-  .btn-excel:hover{background:#185c37;}
-
-  /* ===== RESUMEN ===== */
   .resumen{
-    background:#fff;
-    border-radius:10px;
-    padding:20px;
-    box-shadow:0 2px 10px rgba(0,0,0,.1);
-    margin-bottom:20px;
+    box-shadow:none !important;border:1px solid #000;
+    page-break-inside:avoid;padding:6px !important;margin-bottom:0;
   }
-  .resumen h3{color:var(--azul);margin-bottom:15px;font-size:1.1rem;border-bottom:2px solid var(--rojo);padding-bottom:8px;}
-  .resumen-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:15px;
-  }
+  .resumen h3{color:#000 !important;border-bottom:2px solid #000;font-size:.85rem;margin-bottom:6px !important;padding-bottom:3px !important;}
+  .resumen h3::after{display:none !important;}
+  .resumen-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
   .resumen-card{
-    background:var(--gris);
-    border-radius:8px;
-    padding:15px;
-    text-align:center;
-    border-left:4px solid var(--azul);
+    background:#f0f0f0 !important;border-left:2px solid #000 !important;
+    padding:4px !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
-  .resumen-card .label{font-size:.78rem;color:#666;margin-bottom:5px;}
-  .resumen-card .valor{font-size:1.25rem;font-weight:700;color:var(--azul);}
-  .resumen-card .valor.rojo{color:var(--rojo);}
-  .resumen-card .valor.verde{color:var(--verde);}
+  .resumen-card::before{display:none !important;}
+  .resumen-card .label{font-size:6.5pt !important;color:#333 !important;}
+  .resumen-card .valor{font-size:8pt !important;color:#000 !important;}
 
-  .badge{
-    display:inline-block;
-    padding:2px 8px;
-    border-radius:10px;
-    font-size:.72rem;
-    font-weight:700;
-  }
-  .badge-ok{background:#d4edda;color:#155724;}
-  .badge-warn{background:#fff3cd;color:#856404;}
-  .badge-bad{background:#f8d7da;color:#721c24;}
-
-  .nota{
-    font-size:.8rem;
-    color:#666;
-    margin-top:10px;
-    padding:10px;
-    background:#f8f9fa;
-    border-radius:6px;
-    border-left:3px solid var(--amarillo);
-  }
-
-  .estado-guardado{
-    font-size:.8rem;
-    color:var(--verde);
-    font-weight:600;
-    margin-left:6px;
-    opacity:0;
-    transition:opacity .3s;
-  }
-  .estado-guardado.visible{opacity:1;}
-
-  .sync-pill{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:6px 12px;
-    border-radius:999px;
-    font-size:.78rem;
-    font-weight:600;
-    background:#e9ecef;
-    color:#333;
-    border:1px solid #d0d7de;
-  }
-  .sync-pill .dot{
-    width:8px;height:8px;border-radius:50%;
-    background:#6c757d;
-    display:inline-block;
-  }
-  .sync-pill.ok{background:#d4edda;color:#155724;border-color:#c3e6cb;}
-  .sync-pill.ok .dot{background:#28a745;}
-  .sync-pill.syncing{background:#fff3cd;color:#856404;border-color:#ffeeba;}
-  .sync-pill.syncing .dot{background:#f0ad4e;}
-  .sync-pill.pending{background:#e2e8f0;color:#1e40af;border-color:#bfdbfe;}
-  .sync-pill.pending .dot{background:#3b82f6;}
-  .sync-pill.error{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
-  .sync-pill.error .dot{background:#dc3545;}
-
-  footer{
-    text-align:center;
-    padding:20px;
-    font-size:.8rem;
-    color:#666;
-    background:#fff;
-    margin-top:20px;
-    border-top:3px solid var(--rojo);
-  }
-
-  @media(max-width:600px){
-    .empresa-nombre h1{font-size:1.2rem;}
-    .header-top{flex-direction:column;text-align:center;}
-    .empresa-nombre{text-align:center;}
-    .resumen-grid{grid-template-columns:1fr 1fr;}
-  }
-
-  /* ============================================================
-     ESTILOS PARA IMPRESIÓN EN HOJA CARTA (8.5" × 11") HORIZONTAL
-     ============================================================ */
-  @media print {
-    @page {
-      size: letter landscape;
-      margin: 8mm 10mm;
-    }
-
-    body {
-      background: #fff !important;
-      font-family: Arial, sans-serif;
-      font-size: 9pt;
-      color: #000;
-      width: 100%;
-    }
-
-    .intro, .acciones, .estado-guardado, .sync-pill, #modalGithub, footer, .nota,
-    .btn, button, .cta {
-      display: none !important;
-    }
-
-    header {
-      background: #fff !important;
-      color: #000 !important;
-      padding: 0 0 6px 0 !important;
-      border-bottom: 2px solid #000;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: left;
-    }
-    header h1, header h2, header p { color: #000 !important; }
-    .header-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0;
-    }
-    .logo-container {
-      background: #fff !important;
-      box-shadow: none !important;
-      border: 1px solid #000;
-      width: 45px;
-      height: 45px;
-      border-radius: 6px;
-    }
-    .logo-placeholder { color: #000 !important; font-size: .7rem; }
-    .empresa-nombre h1 { font-size: 1rem !important; }
-    .empresa-nombre p { font-size: .65rem !important; }
-    header h2 { font-size: .85rem !important; margin: 0 !important; }
-    header .subtitulo { font-size: .7rem !important; }
-
-    .tabla-wrapper {
-      box-shadow: none !important;
-      border: 1px solid #000;
-      overflow: visible !important;
-      width: 100%;
-      margin-bottom: 6px;
-    }
-    table {
-      width: 100% !important;
-      min-width: 0 !important;
-      font-size: 7.5pt;
-      table-layout: fixed;
-      border-collapse: collapse;
-    }
-    thead {
-      background: #000 !important;
-      color: #fff !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    thead th {
-      background: #000 !important;
-      color: #fff !important;
-      padding: 4px 2px !important;
-      font-size: 7pt;
-      border: 1px solid #333;
-      word-wrap: break-word;
-      white-space: normal;
-      line-height: 1.1;
-    }
-    tbody td {
-      padding: 2px 3px !important;
-      border: 1px solid #999;
-      font-size: 7.5pt;
-      line-height: 1.2;
-    }
-
-    .ueb-row {
-      background: #d0d8e8 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .ueb-row td { font-size: 7.5pt; }
-    .subtotal-row {
-      background: #ffe699 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      font-weight: 700;
-    }
-    .total-row {
-      background: #000 !important;
-      color: #fff !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      font-size: 8pt !important;
-    }
-    .total-row td { padding: 5px 2px !important; }
-
-    input[type="number"],
-    input[type="text"],
-    input[type="text"].nombre-ueb {
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      font-size: 7.5pt !important;
-      width: 100% !important;
-      text-align: center !important;
-      color: #000 !important;
-    }
-    input[type="text"].nombre-ueb { text-align: left !important; }
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    input[type=number] { -moz-appearance: textfield; }
-
-    .resumen {
-      box-shadow: none !important;
-      border: 1px solid #000;
-      page-break-inside: avoid;
-      padding: 6px !important;
-      margin-bottom: 0;
-    }
-    .resumen h3 {
-      color: #000 !important;
-      border-bottom: 2px solid #000;
-      font-size: .85rem;
-      margin-bottom: 6px !important;
-      padding-bottom: 3px !important;
-    }
-    .resumen-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .resumen-card {
-      background: #f0f0f0 !important;
-      border-left: 2px solid #000 !important;
-      padding: 4px !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .resumen-card .label { font-size: 6.5pt !important; color: #333 !important; }
-    .resumen-card .valor { font-size: 8pt !important; color: #000 !important; }
-
-    tr, .ueb-row, .subtotal-row, .total-row { page-break-inside: avoid; }
-  }
-
-  /* Menú desplegable de opciones */
-  .dropdown-container {
-    position: relative;
-    display: inline-block;
-  }
-  .dropdown-content {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: calc(100% + 4px);
-    background-color: #fff;
-    min-width: 230px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
-    z-index: 100;
-    border-radius: 6px;
-    padding: 6px 0;
-    border: 1px solid #ddd;
-  }
-  .dropdown-content button {
-    width: 100%;
-    text-align: left;
-    padding: 10px 16px;
-    background: none;
-    border: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    color: #333;
-    border-radius: 0;
-    margin: 0;
-    box-shadow: none;
-    display: block;
-  }
-  .dropdown-content button:hover {
-    background-color: #f1f3f5;
-  }
-  .dropdown-content hr {
-    border: none;
-    border-top: 1px solid #eee;
-    margin: 4px 0;
-  }
+  tr,.ueb-row,.subtotal-row,.total-row{page-break-inside:avoid;}
+}
 </style>
 </head>
 <body>
@@ -520,8 +628,8 @@
       <p>Empresa de Seguridad y Protección</p>
     </div>
   </div>
-  <h2>Disponibilidad de Salario Mensual</h2>
-  <p class="subtitulo">Estimado salario · Octubre · Cálculo automático por UEB y total empresa</p>
+  <h2>Disponibilidad de Salario Mensual <span class="mes-badge" id="badgePeriodo">Octubre</span></h2>
+  <p class="subtitulo">Estimado salario · <span id="subtituloPeriodo">Octubre</span> · Cálculo automático por UEB y total empresa</p>
 </header>
 
 <main>
@@ -542,8 +650,14 @@
         <button onclick="configurarGitHub()">⚙️ Config. GitHub</button>
         <button onclick="sincronizarGitHub(true)">☁️ Sincronizar GitHub</button>
         <hr>
-        <button onclick="resetearDatos()" style="color:#d9534f;">🗑️ Restablecer originales</button>
+        <button onclick="resetearDatos()" class="btn-peligro">🗑️ Restablecer originales</button>
       </div>
+    </div>
+
+    <div class="periodo-control" title="Elige el mes y el año. Cada mes guarda su propia información para consultarla cuando quieras.">
+      <span>📅 Período</span>
+      <select id="mesSelect" onchange="cambiarPeriodoDesdeSelector()"></select>
+      <select id="anioSelect" onchange="cambiarPeriodoDesdeSelector()"></select>
     </div>
 
     <span class="sync-pill" id="syncPill" title="Estado de persistencia y sincronización"><i class="dot"></i><span id="syncPillTexto">Solo local</span></span>
@@ -553,35 +667,38 @@
   <!-- INSTRUCCIONES (ocultas por defecto) -->
   <div class="intro" id="boxInstrucciones" style="display: none;">
     <h3>Instrucciones</h3>
-    <p>Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado) para que al cerrar y volver a abrir la página siempre aparezca lo último que hiciste. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal. <strong>📊 Exportar Excel</strong> descarga la tabla en formato .xlsx.</p>
+    <p>Selecciona el <strong>mes</strong> en la lista <strong>📅 Período</strong>: cada mes guarda su propia información, así que puedes volver a un mes anterior cuando quieras y lo verás tal como lo dejaste. Edita los campos de <strong>Trabajadores</strong>, <strong>Trab. con Salario</strong>, <strong>Salario</strong> y <strong>Disponibilidad</strong>. Todos los cambios se <strong>guardan automáticamente</strong> en el navegador y se sincronizan con <strong>GitHub</strong> al instante (si está configurado). El encabezado de la tabla queda <strong>fijo</strong> al desplazarte. <strong>🖨️ Imprimir</strong> genera una versión limpia en hoja Carta horizontal y <strong>📊 Exportar Excel</strong> descarga un archivo .xlsx.</p>
   </div>
 
   <!-- MODAL CONFIGURACIÓN GITHUB -->
-  <div id="modalGithub" onclick="if(event.target===this)cerrarConfigGitHub()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
-    <div style="background:#fff; padding:25px; border-radius:10px; width:90%; max-width:500px; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
-      <h3 style="color:var(--azul); margin-bottom:12px;">⚙️ Configurar Sincronización con GitHub</h3>
-      <p style="font-size:0.85rem; color:#555; margin-bottom:15px;">Para guardar y sincronizar automáticamente tus datos en tu repositorio de GitHub de forma gratuita (<code>datos-salario.json</code>), ingresa los siguientes datos. Se guardan únicamente en este navegador:</p>
+  <div id="modalGithub" class="modal-overlay" onclick="if(event.target===this)cerrarConfigGitHub()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Configurar Sincronización con GitHub</h3>
+        <button class="modal-close" onclick="cerrarConfigGitHub()" aria-label="Cerrar">×</button>
+      </div>
+      <p class="modal-desc">Para guardar y sincronizar automáticamente tus datos en tu repositorio de GitHub de forma gratuita (<code>datos-salario.json</code>), ingresa los siguientes datos. Se guardan únicamente en este navegador:</p>
 
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Usuario / Organización de GitHub:</label>
-        <input type="text" id="ghUser" placeholder="ej. tu-usuario" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; text-align:left;">
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Nombre del Repositorio:</label>
-        <input type="text" id="ghRepo" placeholder="ej. disponibilidad-salario" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; text-align:left;">
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Rama (Branch):</label>
-        <input type="text" id="ghBranch" value="main" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; text-align:left;">
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Token de Acceso Personal (PAT) de GitHub:</label>
-        <input type="password" id="ghToken" placeholder="github_pat_... o ghp_..." style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; text-align:left;">
-        <small style="font-size:0.75rem; color:#666; display:block; margin-top:3px;">En GitHub: Settings &gt; Developer settings &gt; Personal access tokens (Fine-grained con permiso <em>Contents: Read and write</em> en este repo, o Classic con permiso <code>repo</code>).</small>
-      </div>
+      <label class="field">
+        <span>Usuario / Organización de GitHub:</span>
+        <input type="text" id="ghUser" placeholder="ej. tu-usuario">
+      </label>
+      <label class="field">
+        <span>Nombre del Repositorio:</span>
+        <input type="text" id="ghRepo" placeholder="ej. disponibilidad-salario">
+      </label>
+      <label class="field">
+        <span>Rama (Branch):</span>
+        <input type="text" id="ghBranch" value="main">
+      </label>
+      <label class="field">
+        <span>Token de Acceso Personal (PAT) de GitHub:</span>
+        <input type="password" id="ghToken" placeholder="github_pat_... o ghp_...">
+        <small>En GitHub: Settings &gt; Developer settings &gt; Personal access tokens (Fine-grained con permiso <em>Contents: Read and write</em> en este repo, o Classic con permiso <code>repo</code>).</small>
+      </label>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; flex-wrap:wrap;">
-        <button class="btn btn-rojo" onclick="desconectarGitHub()" style="font-size:0.78rem; padding:6px 10px;">Desconectar</button>
+      <div class="modal-footer">
+        <button class="btn btn-rojo" onclick="desconectarGitHub()">Desconectar</button>
         <div style="display:flex; gap:10px;">
           <button class="btn btn-gris" onclick="cerrarConfigGitHub()">Cancelar</button>
           <button class="btn btn-verde" onclick="guardarConfigGitHub()">Guardar y Sincronizar</button>
@@ -616,32 +733,33 @@
     <h3>Resumen General de la Empresa</h3>
     <div class="resumen-grid">
       <div class="resumen-card">
-        <div class="label">Total Trabajadores</div>
+        <div class="label">👥 Total Trabajadores</div>
         <div class="valor" id="resumenTrabajadores">0</div>
       </div>
       <div class="resumen-card">
-        <div class="label">Trab. con Salario</div>
+        <div class="label">✅ Trab. con Salario</div>
         <div class="valor verde" id="resumenConSalario">0</div>
       </div>
       <div class="resumen-card">
-        <div class="label">Trab. sin Salario</div>
+        <div class="label">⚠️ Trab. sin Salario</div>
         <div class="valor rojo" id="resumenSinSalario">0</div>
       </div>
       <div class="resumen-card">
-        <div class="label">Total Salario (CUP)</div>
+        <div class="label">💰 Total Salario (CUP)</div>
         <div class="valor" id="resumenSalario">0.00</div>
       </div>
       <div class="resumen-card">
-        <div class="label">Total Disponibilidad</div>
+        <div class="label">💵 Total Disponibilidad</div>
         <div class="valor" id="resumenDisponibilidad">0.00</div>
       </div>
       <div class="resumen-card">
-        <div class="label">Faltan para Salario</div>
+        <div class="label">📉 Faltan para Salario</div>
         <div class="valor rojo" id="resumenFaltan">0.00</div>
       </div>
       <div class="resumen-card">
-        <div class="label">% Cobertura Salarial</div>
+        <div class="label">📊 % Cobertura Salarial</div>
         <div class="valor verde" id="resumenCobertura">0%</div>
+        <div class="progress"><div class="progress-fill" id="resumenCoberturaBar"></div></div>
       </div>
     </div>
     <div class="nota">
@@ -653,7 +771,7 @@
 
 <footer>
   <p>© 2026 · AGESP · Disponibilidad de Salario Mensual · Cuba</p>
-  <p>Datos basados en el archivo "Efectivo_de_salario_Octubre" · Cálculo automático</p>
+  <p>Datos basados en el archivo "Efectivo_de_salario" · <span id="footerPeriodo">Octubre</span> · Cálculo automático</p>
 </footer>
 
 <!-- Librería SheetJS para exportar a Excel -->
@@ -715,12 +833,28 @@ const datosIniciales = [
   { grupo: "OFICINA CENTRAL", ueb: "Oficina Central", trabajadores: 62, trabajadoresConSalario: 62, salario: 616873.97 },
 ];
 
-// Estado global
-let filas = [];
+// ============================================================
+// ESTADO GLOBAL Y MANEJO DE MESES
+// ============================================================
+const MESES_NOMBRES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+                       "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MESES_KEY = "agesp_meses_v1";        // guarda todos los meses
+const MES_ACTUAL_KEY = "agesp_mes_actual"; // guarda el mes seleccionado
+const MES_DEFAULT = "Octubre";
+const ANIO_DEFAULT = 2026;
 
-// Inicializar filas editables
-function inicializarFilas() {
-  filas = datosIniciales.map((d, i) => ({
+let filas = [];            // filas del mes actual (referencia a meses[clave].filas)
+let meses = {};            // { "Octubre 2026": { filas:[...], guardado:"ISO" } }
+let mesActual = MES_DEFAULT;
+let anioActual = ANIO_DEFAULT;
+
+function claveMes(mes, anio) { return mes + " " + anio; }
+function claveActual() { return claveMes(mesActual, anioActual); }
+function periodoTexto() { return mesActual + " " + anioActual; }
+
+// Filas base (valores originales de octubre)
+function clonarBase() {
+  return datosIniciales.map((d, i) => ({
     id: i,
     grupo: d.grupo,
     ueb: d.ueb,
@@ -731,6 +865,46 @@ function inicializarFilas() {
     esDireccion: d.esDireccion || false,
     esNueva: false
   }));
+}
+
+// Misma estructura de UEB pero con los valores en cero (para meses nuevos)
+function filasEnCeroDesde(plantilla) {
+  const origen = (plantilla && plantilla.length) ? plantilla : datosIniciales;
+  return origen.map((f, i) => ({
+    id: i,
+    grupo: f.grupo,
+    ueb: f.ueb,
+    trabajadores: 0,
+    trabajadoresConSalario: 0,
+    salario: 0,
+    disponibilidad: 0,
+    esDireccion: !!f.esDireccion,
+    esNueva: !!f.esNueva
+  }));
+}
+
+// Inicializar filas con el estado base (usado por "Restablecer")
+function inicializarFilas() {
+  filas = clonarBase();
+}
+
+// Deja el mes actual apuntando a un arreglo de filas y actualiza su marca de tiempo
+function setFilasActuales(nuevasFilas) {
+  filas = nuevasFilas;
+  const clave = claveActual();
+  if (!meses[clave]) meses[clave] = { guardado: "" };
+  meses[clave].filas = filas;
+  meses[clave].guardado = new Date().toISOString();
+}
+
+// Estructura que se guarda/sincroniza (todos los meses)
+function construirPayloadMeses() {
+  return {
+    tipo: "agesp_meses",
+    actual: { mes: mesActual, anio: anioActual },
+    actualizado: new Date().toISOString(),
+    meses: meses
+  };
 }
 
 function fmt(n) {
@@ -857,6 +1031,9 @@ function renderizar() {
   tbody.appendChild(trTotal);
 
   actualizarResumen(totalTrab, totalConSal, totalSinSal, totalSal, totalDisp, faltan, pct);
+
+  // Refrescar el encabezado fijo si está activo
+  if (window._encabezadoFijo) actualizarEncabezadoFijo();
 }
 
 function getBadgeClass(salario, disponibilidad) {
@@ -911,6 +1088,14 @@ function actualizarResumen(totalTrab, totalConSal, totalSinSal, totalSal, totalD
   document.getElementById("resumenDisponibilidad").textContent = fmt(totalDisp);
   document.getElementById("resumenFaltan").textContent = fmt(faltan);
   document.getElementById("resumenCobertura").textContent = pct + "%";
+
+  // Barra de progreso de cobertura (solo visual, no altera cálculos)
+  const bar = document.getElementById("resumenCoberturaBar");
+  if (bar) {
+    const v = parseFloat(pct) || 0;
+    bar.style.width = Math.min(100, v) + "%";
+    bar.className = "progress-fill" + (v >= 99.5 ? "" : (v >= 70 ? " warn" : " bad"));
+  }
 }
 
 // ============================================================
@@ -927,30 +1112,55 @@ function mostrarEstadoMensaje(texto, duracion = 3000) {
   }
 }
 
-function guardarDatos() {
+function persistirMesesLocal() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filas));
-    mostrarEstadoMensaje("✔ Datos guardados " + new Date().toLocaleTimeString("es-CU"), 3000);
-    const cfg = getConfigGitHub();
-    if (cfg.user && cfg.repo && cfg.token) {
-      sincronizarGitHub(false);
-    }
+    const clave = claveActual();
+    if (!meses[clave]) meses[clave] = { guardado: "" };
+    meses[clave].filas = filas;
+    meses[clave].guardado = new Date().toISOString();
+    localStorage.setItem(MESES_KEY, JSON.stringify(meses));
+    localStorage.setItem(MES_ACTUAL_KEY, JSON.stringify({ mes: mesActual, anio: anioActual }));
+    return true;
   } catch (e) {
-    alert("No se pudieron guardar los datos: " + e.message);
+    console.error("No se pudo guardar en el navegador:", e);
+    return false;
+  }
+}
+
+function guardarDatos() {
+  if (!persistirMesesLocal()) {
+    alert("No se pudieron guardar los datos en este navegador.");
+    return;
+  }
+  mostrarEstadoMensaje("✔ " + periodoTexto() + " guardado " + new Date().toLocaleTimeString("es-CU"), 3000);
+  const cfg = getConfigGitHub();
+  if (cfg.user && cfg.repo && cfg.token) {
+    sincronizarGitHub(false);
   }
 }
 
 function restaurarDatos() {
   try {
-    const guardado = localStorage.getItem(STORAGE_KEY);
+    const guardado = localStorage.getItem(MESES_KEY);
     if (!guardado) {
-      alert("No hay datos guardados en este navegador. Usa primero el botón 💾 Guardar.");
+      alert("No hay datos guardados en este navegador. Usa primero el botón 💾 Guardar Local.");
       return;
     }
-    if (!confirm("¿Restaurar los datos guardados localmente? Se sobrescribirán los cambios actuales.")) return;
-    filas = JSON.parse(guardado);
+    if (!confirm("¿Restaurar todos los meses guardados localmente? Se sobrescribirán los cambios actuales.")) return;
+    meses = JSON.parse(guardado) || {};
+    const sel = JSON.parse(localStorage.getItem(MES_ACTUAL_KEY) || "null");
+    if (sel && sel.mes && MESES_NOMBRES.includes(sel.mes)) {
+      mesActual = sel.mes;
+      anioActual = parseInt(sel.anio) || anioActual;
+    }
+    if (!meses[claveActual()] || !Array.isArray(meses[claveActual()].filas) || !meses[claveActual()].filas.length) {
+      meses[claveActual()] = { filas: clonarBase(), guardado: new Date().toISOString() };
+    }
+    filas = meses[claveActual()].filas;
+    llenarSelectores();
+    actualizarEncabezadoPeriodo();
     renderizar();
-    mostrarEstadoMensaje("✔ Datos restaurados", 3000);
+    mostrarEstadoMensaje("✔ Datos restaurados (" + periodoTexto() + ")", 3000);
   } catch (e) {
     alert("No se pudieron restaurar los datos: " + e.message);
   }
@@ -974,6 +1184,7 @@ function exportarExcel() {
     // Encabezado de la empresa
     datos.push(["AGESP - Empresa de Seguridad y Protección"]);
     datos.push(["Disponibilidad de Salario Mensual"]);
+    datos.push(["Período: " + periodoTexto()]);
     datos.push(["Fecha de exportación: " + new Date().toLocaleString("es-CU")]);
     datos.push([]); // fila vacía
 
@@ -1073,7 +1284,8 @@ function exportarExcel() {
 
     // Nombre del archivo con fecha
     const fecha = new Date().toISOString().slice(0, 10);
-    const nombreArchivo = "AGESP_Disponibilidad_Salario_" + fecha + ".xlsx";
+    const periodoArchivo = periodoTexto().replace(/\s+/g, "_");
+    const nombreArchivo = "AGESP_Disponibilidad_Salario_" + periodoArchivo + "_" + fecha + ".xlsx";
 
     // Descargar
     XLSX.writeFile(wb, nombreArchivo);
@@ -1092,9 +1304,10 @@ function exportarExcel() {
 // OTRAS ACCIONES
 // ============================================================
 function resetearDatos() {
-  if (!confirm("¿Restablecer todos los datos a los valores originales de octubre? Se perderán los cambios no guardados.")) return;
-  inicializarFilas();
+  if (!confirm("¿Restablecer la información de " + periodoTexto() + " a los valores originales?\nSe perderán los cambios de este mes.")) return;
+  setFilasActuales(clonarBase());
   renderizar();
+  persistirMesesLocal();
 }
 
 function agregarFila() {
@@ -1120,6 +1333,7 @@ function agregarFila() {
     esNueva: true
   });
   renderizar();
+  persistirCambioAutomatico();
 }
 
 // ============================================================
@@ -1210,6 +1424,7 @@ async function sincronizarGitHub(mostrarAlertas = false) {
   const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${DATA_FILENAME}`;
   
   try {
+    persistirMesesLocal();
     // 1. Intentar cargar primero (Pull / Descargar último estado remoto)
     let sha = null;
     let remoteData = null;
@@ -1224,11 +1439,11 @@ async function sincronizarGitHub(mostrarAlertas = false) {
       remoteData = JSON.parse(decoded);
     }
     
-    const jsonString = JSON.stringify(filas, null, 2);
+    const jsonString = JSON.stringify(construirPayloadMeses(), null, 2);
     const contentEncoded = btoa(unescape(encodeURIComponent(jsonString)));
 
     const putBody = {
-      message: "Actualización automática de disponibilidad de salario - " + new Date().toLocaleString("es-CU"),
+      message: "Disponibilidad de salario " + periodoTexto() + " - " + new Date().toLocaleString("es-CU"),
       content: contentEncoded,
       branch: cfg.branch
     };
@@ -1245,7 +1460,8 @@ async function sincronizarGitHub(mostrarAlertas = false) {
     });
 
     if (putRes.ok) {
-      localStorage.setItem(STORAGE_KEY, jsonString);
+      localStorage.setItem(MESES_KEY, JSON.stringify(meses));
+      localStorage.setItem(MES_ACTUAL_KEY, JSON.stringify({ mes: mesActual, anio: anioActual }));
       estado.textContent = "✔ Sincronizado con GitHub OK";
       setSyncPillState("ok", "Sincronizado con GitHub ✓");
       setTimeout(() => estado.classList.remove("visible"), 4000);
@@ -1268,15 +1484,74 @@ async function sincronizarGitHub(mostrarAlertas = false) {
   }
 }
 
-// Carga inicial automática al abrir la página: intenta cargar de GitHub si hay config, o de localStorage
+// Fusiona meses remotos con los locales (gana el más reciente por fecha de guardado)
+function fusionarMeses(remotos) {
+  if (!remotos || typeof remotos !== "object") return;
+  Object.keys(remotos).forEach(k => {
+    const r = remotos[k];
+    if (!r || !Array.isArray(r.filas) || r.filas.length === 0) return;
+    const l = meses[k];
+    const rt = r.guardado ? Date.parse(r.guardado) : 0;
+    const lt = l && l.guardado ? Date.parse(l.guardado) : 0;
+    if (!l || !lt || rt >= lt) meses[k] = r;
+  });
+}
+
+// Interpreta el contenido remoto (formato nuevo de meses u antiguo de un solo arreglo)
+function interpretarDatosRemotos(remoto) {
+  if (Array.isArray(remoto)) {
+    return { [claveMes(MES_DEFAULT, ANIO_DEFAULT)]: { filas: remoto, guardado: new Date().toISOString() } };
+  }
+  if (remoto && typeof remoto === "object" && remoto.meses && typeof remoto.meses === "object") {
+    return remoto.meses;
+  }
+  return null;
+}
+
+// Carga inicial: GitHub (si hay config) → localStorage → valores originales
 async function inicializarCargaAutomatica() {
   const cfg = getConfigGitHub();
-  const guardadoLocal = localStorage.getItem(STORAGE_KEY);
 
+  // 1) Estado local guardado
+  try {
+    const local = localStorage.getItem(MESES_KEY);
+    if (local) meses = JSON.parse(local) || {};
+  } catch (e) { meses = {}; }
+
+  // Migración del formato antiguo (un solo mes guardado en STORAGE_KEY)
+  if (Object.keys(meses).length === 0) {
+    const legado = localStorage.getItem(STORAGE_KEY);
+    if (legado) {
+      try {
+        const arr = JSON.parse(legado);
+        if (Array.isArray(arr) && arr.length) {
+          meses[claveMes(MES_DEFAULT, ANIO_DEFAULT)] = { filas: arr, guardado: new Date().toISOString() };
+        }
+      } catch (e) {}
+    }
+  }
+
+  // Selección de mes guardada
+  try {
+    const sel = JSON.parse(localStorage.getItem(MES_ACTUAL_KEY) || "null");
+    if (sel && sel.mes && MESES_NOMBRES.includes(sel.mes)) {
+      mesActual = sel.mes;
+      anioActual = parseInt(sel.anio) || ANIO_DEFAULT;
+    }
+  } catch (e) {}
+
+  // Si no hay nada, sembrar octubre con los valores originales
+  if (Object.keys(meses).length === 0) {
+    meses[claveMes(MES_DEFAULT, ANIO_DEFAULT)] = { filas: clonarBase(), guardado: new Date().toISOString() };
+    mesActual = MES_DEFAULT;
+    anioActual = ANIO_DEFAULT;
+  }
+
+  // 2) Intentar traer los datos de GitHub
+  let desdeGitHub = false;
   if (cfg.user && cfg.repo && cfg.token) {
     const estado = document.getElementById("estadoGuardado");
-    estado.textContent = "☁️ Verificando datos en GitHub...";
-    estado.classList.add("visible");
+    if (estado) { estado.textContent = "☁️ Verificando datos en GitHub..."; estado.classList.add("visible"); }
     try {
       const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${DATA_FILENAME}?ref=${cfg.branch}`;
       const res = await fetch(apiUrl, {
@@ -1285,14 +1560,15 @@ async function inicializarCargaAutomatica() {
       if (res.ok) {
         const fileData = await res.json();
         const decoded = decodeURIComponent(escape(atob(fileData.content)));
-        const remoteFilas = JSON.parse(decoded);
-        if (Array.isArray(remoteFilas) && remoteFilas.length > 0) {
-          filas = remoteFilas;
-          renderizar();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(filas));
-          estado.textContent = "✔ Sincronizado desde GitHub (Último estado)";
-          setTimeout(() => estado.classList.remove("visible"), 4000);
-          return;
+        const remoto = JSON.parse(decoded);
+        const remotos = interpretarDatosRemotos(remoto);
+        if (remotos) {
+          fusionarMeses(remotos);
+          if (remoto && remoto.actual && remoto.actual.mes && MESES_NOMBRES.includes(remoto.actual.mes)) {
+            mesActual = remoto.actual.mes;
+            anioActual = parseInt(remoto.actual.anio) || anioActual;
+          }
+          desdeGitHub = true;
         }
       }
     } catch (e) {
@@ -1300,39 +1576,30 @@ async function inicializarCargaAutomatica() {
     }
   }
 
-  // Fallback a localStorage
-  if (guardadoLocal) {
-    try {
-      filas = JSON.parse(guardadoLocal);
-      renderizar();
-      const estado = document.getElementById("estadoGuardado");
-      estado.textContent = "✔ Datos restaurados del navegador";
-      setTimeout(() => estado.classList.remove("visible"), 3000);
-      return;
-    } catch(e) {}
+  // 3) Asegurar el mes actual y renderizar
+  if (!meses[claveActual()] || !Array.isArray(meses[claveActual()].filas) || meses[claveActual()].filas.length === 0) {
+    meses[claveActual()] = { filas: clonarBase(), guardado: new Date().toISOString() };
   }
+  filas = meses[claveActual()].filas;
 
-  // Si no hay nada, usar iniciales
-  inicializarFilas();
+  llenarSelectores();
+  actualizarEncabezadoPeriodo();
   renderizar();
+
+  // 4) Persistir el estado combinado y avisar
+  persistirMesesLocal();
+  const estado = document.getElementById("estadoGuardado");
+  if (estado) {
+    estado.textContent = desdeGitHub
+      ? "✔ Sincronizado desde GitHub (" + periodoTexto() + ")"
+      : "✔ Datos listos (" + periodoTexto() + ")";
+    setTimeout(() => estado.classList.remove("visible"), 3500);
+  }
 }
 
-// Interceptar guardado local para tambien sincronizar automáticamente si GitHub está configurado
-const originalGuardarDatos = guardarDatos;
-guardarDatos = function() {
-  originalGuardarDatos();
-  const cfg = getConfigGitHub();
-  if (cfg.user && cfg.repo && cfg.token) {
-    sincronizarGitHub(false);
-  }
-};
-
-// Sincronizar automáticamente al cerrar o cambiar de página si hay config
+// Al cerrar o cambiar de página, guarda el estado de todos los meses en el navegador
 window.addEventListener("beforeunload", () => {
-  const cfg = getConfigGitHub();
-  if (cfg.user && cfg.repo && cfg.token) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filas));
-  }
+  try { persistirMesesLocal(); } catch (e) {}
 });
 
 let debounceTimer;
@@ -1363,8 +1630,164 @@ window.onclick = function(event) {
   }
 }
 
+// ============================================================
+// SELECTOR DE MES / PERÍODO (cada mes guarda su propia información)
+// ============================================================
+function llenarSelectores() {
+  const mesSel = document.getElementById("mesSelect");
+  const anioSel = document.getElementById("anioSelect");
+  if (!mesSel || !anioSel) return;
+
+  mesSel.innerHTML = MESES_NOMBRES
+    .map(m => '<option value="' + m + '">' + m + '</option>').join("");
+
+  const anioHoy = new Date().getFullYear();
+  const anios = new Set();
+  const desde = Math.min(anioHoy, ANIO_DEFAULT) - 2;
+  const hasta = Math.max(anioHoy, ANIO_DEFAULT) + 3;
+  for (let a = desde; a <= hasta; a++) anios.add(a);
+  Object.keys(meses).forEach(k => {
+    const a = parseInt(k.split(" ").pop());
+    if (!isNaN(a)) anios.add(a);
+  });
+  anioSel.innerHTML = [...anios].sort((x, y) => x - y)
+    .map(a => '<option value="' + a + '">' + a + '</option>').join("");
+
+  mesSel.value = mesActual;
+  anioSel.value = String(anioActual);
+}
+
+function actualizarEncabezadoPeriodo() {
+  const v = periodoTexto();
+  const badge = document.getElementById("badgePeriodo");
+  const subt = document.getElementById("subtituloPeriodo");
+  const foot = document.getElementById("footerPeriodo");
+  if (badge) badge.textContent = v;
+  if (subt) subt.textContent = v;
+  if (foot) foot.textContent = v;
+}
+
+function cambiarPeriodoDesdeSelector() {
+  const mes = document.getElementById("mesSelect").value;
+  const anio = parseInt(document.getElementById("anioSelect").value);
+  cambiarPeriodo(mes, anio);
+}
+
+function cambiarPeriodo(mes, anio) {
+  if (!MESES_NOMBRES.includes(mes) || isNaN(anio)) return;
+
+  // Guardar el mes que se abandona
+  if (meses[claveActual()]) {
+    meses[claveActual()].filas = filas;
+    meses[claveActual()].guardado = new Date().toISOString();
+  }
+
+  mesActual = mes;
+  anioActual = anio;
+  const clave = claveActual();
+
+  if (!meses[clave] || !Array.isArray(meses[clave].filas) || meses[clave].filas.length === 0) {
+    // Mes nuevo: misma estructura de UEB pero con los valores en cero
+    meses[clave] = { filas: filasEnCeroDesde(filas), guardado: new Date().toISOString() };
+  }
+  filas = meses[clave].filas;
+
+  actualizarEncabezadoPeriodo();
+  renderizar();
+  persistirMesesLocal();
+  mostrarEstadoMensaje("📅 " + periodoTexto() + " cargado", 2500);
+}
+
+// ============================================================
+// ENCABEZADO DE TABLA FIJO AL HACER SCROLL
+// ============================================================
+function configurarEncabezadoFijo() {
+  const wrapper = document.querySelector(".tabla-wrapper");
+  const tabla = document.getElementById("tablaSalario");
+  if (!wrapper || !tabla || !tabla.tHead) return;
+
+  let fijo = document.getElementById("encabezadoFijo");
+  if (!fijo) {
+    fijo = document.createElement("div");
+    fijo.id = "encabezadoFijo";
+    fijo.className = "encabezado-fijo";
+    fijo.setAttribute("aria-hidden", "true");
+    fijo.innerHTML = "<table><thead></thead></table>";
+    document.body.appendChild(fijo);
+  }
+  window._tablaWrapper = wrapper;
+  window._tablaPrincipal = tabla;
+  window._encabezadoFijo = fijo;
+
+  if (!window._stickyListeners) {
+    window._stickyListeners = true;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; actualizarEncabezadoFijo(); });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    wrapper.addEventListener("scroll", onScroll, { passive: true });
+  }
+}
+
+function actualizarEncabezadoFijo() {
+  const wrapper = window._tablaWrapper;
+  const tabla = window._tablaPrincipal;
+  const fijo = window._encabezadoFijo;
+  if (!wrapper || !tabla || !fijo || !tabla.tHead) return;
+
+  const wr = wrapper.getBoundingClientRect();
+  const theadH = tabla.tHead.offsetHeight;
+  const activo = wr.top < 0 && wr.bottom > theadH + 2;
+
+  // Oculta el encabezado real mientras el fijo está activo (evita el doble encabezado)
+  tabla.classList.toggle("thead-oculto", activo);
+
+  if (!activo) {
+    if (fijo.style.display !== "none") fijo.style.display = "none";
+    return;
+  }
+
+  const theadClone = fijo.querySelector("thead");
+  theadClone.innerHTML = tabla.tHead.innerHTML;
+
+  const thsOrig = tabla.tHead.querySelectorAll("th");
+  const thsClone = theadClone.querySelectorAll("th");
+  const fijaTabla = fijo.querySelector("table");
+  fijaTabla.style.width = tabla.getBoundingClientRect().width + "px";
+
+  thsOrig.forEach((th, i) => {
+    const w = th.getBoundingClientRect().width + "px";
+    if (thsClone[i]) {
+      thsClone[i].style.width = w;
+      thsClone[i].style.minWidth = w;
+      thsClone[i].style.maxWidth = w;
+      thsClone[i].style.boxSizing = "border-box";
+    }
+  });
+
+  fijo.style.display = "block";
+  fijo.style.left = wr.left + "px";
+  fijo.style.width = wr.width + "px";
+  fijo.style.height = theadH + "px";
+  fijaTabla.style.transform = "translateX(" + (-wrapper.scrollLeft) + "px)";
+}
+
+// ============================================================
+// ARRANQUE
+// ============================================================
 actualizarSyncPill();
-inicializarCargaAutomatica();
+inicializarCargaAutomatica().then(() => {
+  configurarEncabezadoFijo();
+  actualizarEncabezadoFijo();
+});
+window.addEventListener("load", () => {
+  configurarEncabezadoFijo();
+  actualizarEncabezadoFijo();
+});
 
 </script>
 </body>
