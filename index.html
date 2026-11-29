@@ -1116,6 +1116,7 @@ function capturarEdicionEnVivo(id, campo, valor) {
 
 function actualizarCampo(id, campo, valor) {
   if (!aplicarValorCampo(id, campo, valor)) return;
+  window._ultimoCampoTabla = Date.now();
   renderizar();
   persistirCambioAutomatico();
 }
@@ -1488,15 +1489,19 @@ async function sincronizarGitHub(mostrarAlertas = false) {
     return;
   }
 
+  // Si ya hay una sincronización en curso, se repite al terminar para no perder cambios
+  // (importante cuando GitHub tarda o la conexión es lenta).
+  if (window._sincroEnCurso) { window._sincroPendiente = true; return; }
+  window._sincroEnCurso = true;
+  window._sincroPendiente = false;
+
   const estado = document.getElementById("estadoGuardado");
   estado.textContent = "☁️ Sincronizando con GitHub...";
   estado.classList.add("visible");
   setSyncPillState("syncing", "Subiendo a GitHub...");
 
   const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${DATA_FILENAME}`;
-  if (window._sincroEnCurso) return;
   try {
-    window._sincroEnCurso = true;
     persistirMesesLocal();
 
     const cabeceras = { "Authorization": `token ${cfg.token}`, "Accept": "vnd.github.v3+json" };
@@ -1581,6 +1586,10 @@ async function sincronizarGitHub(mostrarAlertas = false) {
     }
   } finally {
     window._sincroEnCurso = false;
+    if (window._sincroPendiente) {
+      window._sincroPendiente = false;
+      setTimeout(() => sincronizarGitHub(false), 300);
+    }
   }
 }
 
@@ -1767,6 +1776,15 @@ function persistirCambioAutomatico() {
     guardarDatos();
   }, 1500);
 }
+
+// Sincroniza al instante al salir de una celda (además del guardado con retardo)
+document.addEventListener("change", () => {
+  if (window._ultimoCampoTabla && Date.now() - window._ultimoCampoTabla < 500) {
+    window._ultimoCampoTabla = 0;
+    clearTimeout(debounceTimer);
+    guardarDatos();
+  }
+});
 
 function toggleInstrucciones() {
   const box = document.getElementById("boxInstrucciones");
