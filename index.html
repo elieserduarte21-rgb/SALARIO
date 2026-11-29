@@ -822,53 +822,55 @@ table.thead-oculto thead{visibility:hidden;}
 const STORAGE_KEY = "agesp_salario_octubre";
 
 // ============================================================
-// DATOS INICIALES (basados en el Excel de octubre)
+// ESTRUCTURA DE UEB (sin cifras)
+// Los valores reales se cargan desde el repositorio privado de
+// GitHub o desde el almacenamiento del navegador.
 // ============================================================
 const datosIniciales = [
   // --- OCCIDENTE ---
-  { grupo: "OCCIDENTE", ueb: "Ag 1 Haiphong", trabajadores: 48, trabajadoresConSalario: 48, salario: 443174.96 },
-  { grupo: "OCCIDENTE", ueb: "Ag 2 Andres Glez Line", trabajadores: 70, trabajadoresConSalario: 70, salario: 589457.08 },
-  { grupo: "OCCIDENTE", ueb: "Ag.5 Luyanó", trabajadores: 77, trabajadoresConSalario: 77, salario: 851537.62 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 7 Sta Amalia", trabajadores: 99, trabajadoresConSalario: 99, salario: 882191.17 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 9 Cotorro", trabajadores: 88, trabajadoresConSalario: 88, salario: 803445.67 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 14 Astro", trabajadores: 192, trabajadoresConSalario: 192, salario: 945789.10 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 15 Alamar", trabajadores: 106, trabajadoresConSalario: 106, salario: 897564.23 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 16 Avantec", trabajadores: 126, trabajadoresConSalario: 126, salario: 995689.25 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 21 Mariel", trabajadores: 91, trabajadoresConSalario: 91, salario: 785258.23 },
-  { grupo: "OCCIDENTE", ueb: "Dirección Territorial", trabajadores: 41, trabajadoresConSalario: 41, salario: 379254.20, esDireccion: true },
-  { grupo: "OCCIDENTE", ueb: "Ag. 19 Isla Juventud", trabajadores: 107, trabajadoresConSalario: 107, salario: 808156.45 },
-  { grupo: "OCCIDENTE", ueb: "Ag. 20 P.del Rio", trabajadores: 81, trabajadoresConSalario: 81, salario: 789564.25 },
+  { grupo: "OCCIDENTE", ueb: "Ag 1 Haiphong" },
+  { grupo: "OCCIDENTE", ueb: "Ag 2 Andres Glez Line" },
+  { grupo: "OCCIDENTE", ueb: "Ag.5 Luyanó" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 7 Sta Amalia" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 9 Cotorro" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 14 Astro" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 15 Alamar" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 16 Avantec" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 21 Mariel" },
+  { grupo: "OCCIDENTE", ueb: "Dirección Territorial", esDireccion: true },
+  { grupo: "OCCIDENTE", ueb: "Ag. 19 Isla Juventud" },
+  { grupo: "OCCIDENTE", ueb: "Ag. 20 P.del Rio" },
 
   // --- SERVICIOS TÉCNICOS ---
-  { grupo: "EF SERV.TÉCNICOS", ueb: "11 Tecnica", trabajadores: 21, trabajadoresConSalario: 21, salario: 258459.25 },
-  { grupo: "EF SERV.TÉCNICOS", ueb: "12 Valores", trabajadores: 43, trabajadoresConSalario: 43, salario: 298564.26 },
-  { grupo: "EF SERV.TÉCNICOS", ueb: "37 Prepar-Diag", trabajadores: 17, trabajadoresConSalario: 17, salario: 169889.45 },
-  { grupo: "EF SERV.TÉCNICOS", ueb: "Dirección", trabajadores: 28, trabajadoresConSalario: 28, salario: 259107.18, esDireccion: true },
+  { grupo: "EF SERV.TÉCNICOS", ueb: "11 Tecnica" },
+  { grupo: "EF SERV.TÉCNICOS", ueb: "12 Valores" },
+  { grupo: "EF SERV.TÉCNICOS", ueb: "37 Prepar-Diag" },
+  { grupo: "EF SERV.TÉCNICOS", ueb: "Dirección", esDireccion: true },
 
   // --- CENTRO ---
-  { grupo: "CENTRO", ueb: "22 Matanzas", trabajadores: 90, trabajadoresConSalario: 90, salario: 598214.20 },
-  { grupo: "CENTRO", ueb: "24 Cienfuegos", trabajadores: 85, trabajadoresConSalario: 85, salario: 714568.23 },
-  { grupo: "CENTRO", ueb: "25 Villa Clara", trabajadores: 95, trabajadoresConSalario: 95, salario: 801456.87 },
-  { grupo: "CENTRO", ueb: "26 Sancti Spiritus", trabajadores: 88, trabajadoresConSalario: 88, salario: 587456.25 },
-  { grupo: "CENTRO", ueb: "Dirección Territorial", trabajadores: 28, trabajadoresConSalario: 28, salario: 229126.25, esDireccion: true },
+  { grupo: "CENTRO", ueb: "22 Matanzas" },
+  { grupo: "CENTRO", ueb: "24 Cienfuegos" },
+  { grupo: "CENTRO", ueb: "25 Villa Clara" },
+  { grupo: "CENTRO", ueb: "26 Sancti Spiritus" },
+  { grupo: "CENTRO", ueb: "Dirección Territorial", esDireccion: true },
 
   // --- C. ESTE ---
-  { grupo: "C. ESTE", ueb: "27 Camaguey", trabajadores: 143, trabajadoresConSalario: 143, salario: 815214.36 },
-  { grupo: "C. ESTE", ueb: "28 Nuevitas", trabajadores: 56, trabajadoresConSalario: 56, salario: 589456.21 },
-  { grupo: "C. ESTE", ueb: "30 Las Tunas", trabajadores: 143, trabajadoresConSalario: 0, salario: 1098545.26 },
-  { grupo: "C. ESTE", ueb: "Dirección Territorial", trabajadores: 31, trabajadoresConSalario: 0, salario: 307245.00, esDireccion: true },
+  { grupo: "C. ESTE", ueb: "27 Camaguey" },
+  { grupo: "C. ESTE", ueb: "28 Nuevitas" },
+  { grupo: "C. ESTE", ueb: "30 Las Tunas" },
+  { grupo: "C. ESTE", ueb: "Dirección Territorial", esDireccion: true },
 
   // --- ORIENTE ---
-  { grupo: "ORIENTE", ueb: "31 Stgo Puerto", trabajadores: 75, trabajadoresConSalario: 75, salario: 836334.85 },
-  { grupo: "ORIENTE", ueb: "32 Stgo Ferroc", trabajadores: 246, trabajadoresConSalario: 246, salario: 1321167.07 },
-  { grupo: "ORIENTE", ueb: "34 Holguin", trabajadores: 201, trabajadoresConSalario: 201, salario: 1266495.74 },
-  { grupo: "ORIENTE", ueb: "35 Granma", trabajadores: 234, trabajadoresConSalario: 234, salario: 1114596.91 },
-  { grupo: "ORIENTE", ueb: "36 Guantanamo", trabajadores: 70, trabajadoresConSalario: 70, salario: 897254.25 },
-  { grupo: "ORIENTE", ueb: "40- MITRANAS", trabajadores: 81, trabajadoresConSalario: 81, salario: 995535.59 },
-  { grupo: "ORIENTE", ueb: "Dirección Territorial", trabajadores: 30, trabajadoresConSalario: 30, salario: 301056.62, esDireccion: true },
+  { grupo: "ORIENTE", ueb: "31 Stgo Puerto" },
+  { grupo: "ORIENTE", ueb: "32 Stgo Ferroc" },
+  { grupo: "ORIENTE", ueb: "34 Holguin" },
+  { grupo: "ORIENTE", ueb: "35 Granma" },
+  { grupo: "ORIENTE", ueb: "36 Guantanamo" },
+  { grupo: "ORIENTE", ueb: "40- MITRANAS" },
+  { grupo: "ORIENTE", ueb: "Dirección Territorial", esDireccion: true },
 
   // --- OFICINA CENTRAL ---
-  { grupo: "OFICINA CENTRAL", ueb: "Oficina Central", trabajadores: 62, trabajadoresConSalario: 62, salario: 616873.97 },
+  { grupo: "OFICINA CENTRAL", ueb: "Oficina Central" },
 ];
 
 // ============================================================
@@ -896,10 +898,10 @@ function clonarBase() {
     id: i,
     grupo: d.grupo,
     ueb: d.ueb,
-    trabajadores: d.trabajadores,
-    trabajadoresConSalario: d.trabajadoresConSalario !== undefined ? d.trabajadoresConSalario : d.trabajadores,
-    salario: d.salario,
-    disponibilidad: d.salario,
+    trabajadores: d.trabajadores || 0,
+    trabajadoresConSalario: d.trabajadoresConSalario !== undefined ? d.trabajadoresConSalario : (d.trabajadores || 0),
+    salario: d.salario || 0,
+    disponibilidad: d.salario || 0,
     esDireccion: d.esDireccion || false,
     esNueva: false
   }));
