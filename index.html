@@ -92,14 +92,38 @@ header::after{
 }
 .logo-container{
   width:64px;height:64px;
-  background:linear-gradient(145deg,#ffffff,#e4f0fc);
+  background:#ffffff;
   border-radius:16px;
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 0 0 1px rgba(11,46,82,.08);
 }
-.logo-placeholder{
-  font-weight:800;font-size:1.05rem;color:var(--azul);
-  letter-spacing:.5px;text-align:center;line-height:1.08;
+/* Logo oficial AGESP (imagen real) */
+.logo-frame{position:relative;width:92%;height:92%;}
+.logo-img{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 1px 1px rgba(11,46,82,.25));
+}
+/* Diamante animado superpuesto al logo */
+.logo-gem{
+  position:absolute;left:34.71%;top:28.46%;width:31.4%;height:29.27%;
+  perspective:200px;pointer-events:none;z-index:2;
+}
+.logo-gem .gem-back{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+.logo-gem .gem-spin{
+  position:absolute;inset:0;display:block;
+  transform-style:preserve-3d;
+  animation:girarGema 4s linear infinite;
+  will-change:transform;
+}
+.logo-gem .gem-spin img{display:block;width:100%;height:100%;}
+@keyframes girarGema{
+  from{transform:rotateY(0deg);}
+  to{transform:rotateY(360deg);}
+}
+@media (prefers-reduced-motion: reduce){
+  .logo-gem .gem-spin{animation:none;}
 }
 .empresa-nombre{text-align:left;}
 .empresa-nombre h1{font-size:1.6rem;font-weight:800;letter-spacing:-.01em;margin-bottom:3px;}
@@ -548,7 +572,8 @@ table.thead-oculto thead{visibility:hidden;}
     background:#fff !important;box-shadow:none !important;
     border:1px solid #000;width:45px;height:45px;border-radius:6px;
   }
-  .logo-placeholder{color:#000 !important;font-size:.7rem;}
+  .logo-img{width:100%;height:100%;filter:none !important;}
+  .logo-gem .gem-spin{animation:none !important;}
   .empresa-nombre h1{font-size:1rem !important;}
   .empresa-nombre p{font-size:.65rem !important;}
   header h2{font-size:.85rem !important;margin:0 !important;}
@@ -619,9 +644,14 @@ table.thead-oculto thead{visibility:hidden;}
 <header>
   <div class="header-top">
     <div class="logo-container">
-      <!-- Reemplaza por tu logo real: -->
-      <!-- <img src="logo-agesp.png" alt="Logo AGESP"> -->
-      <div class="logo-placeholder">C-H<br>AGESP</div>
+      <div class="logo-frame">
+        <img class="logo-img" src="logo-agesp.png" alt="Logo AGESP">
+        <!-- Diamante que gira sobre su eje (recorte real del logo) -->
+        <span class="logo-gem" aria-hidden="true">
+          <img class="gem-back" src="gem-agesp-back.png" alt="">
+          <span class="gem-spin"><img src="gem-agesp.png" alt=""></span>
+        </span>
+      </div>
     </div>
     <div class="empresa-nombre">
       <h1>AGESP</h1>
