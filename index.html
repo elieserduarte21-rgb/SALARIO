@@ -376,6 +376,8 @@ input[type="text"].nombre-ueb:focus{
 .badge-warn::before{background:#f59e0b;}
 .badge-bad{background:#fdebec;color:#b91c1c;}
 .badge-bad::before{background:#ef4444;}
+.badge-neutro{background:#eef2f7;color:#64748b;}
+.badge-neutro::before{background:#94a3b8;}
 
 /* ===== RESUMEN ===== */
 .resumen{
@@ -901,7 +903,7 @@ function clonarBase() {
     trabajadores: d.trabajadores || 0,
     trabajadoresConSalario: d.trabajadoresConSalario !== undefined ? d.trabajadoresConSalario : (d.trabajadores || 0),
     salario: d.salario || 0,
-    disponibilidad: d.salario || 0,
+    disponibilidad: d.disponibilidad != null ? d.disponibilidad : null,
     esDireccion: d.esDireccion || false,
     esNueva: false
   }));
@@ -917,7 +919,7 @@ function filasEnCeroDesde(plantilla) {
     trabajadores: 0,
     trabajadoresConSalario: 0,
     salario: 0,
-    disponibilidad: 0,
+    disponibilidad: null,
     esDireccion: !!f.esDireccion,
     esNueva: !!f.esNueva
   }));
@@ -954,6 +956,13 @@ function fmt(n) {
 function fmtInt(n) {
   if (isNaN(n)) return "0";
   return n.toLocaleString("es-CU");
+}
+
+// Campos opcionales (Disponibilidad): vacío se muestra en blanco
+function valorOpcional(v) {
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(v);
+  return (isNaN(n) ? 0 : n).toFixed(2);
 }
 
 function escapeAttr(str) {
@@ -1010,16 +1019,16 @@ function renderizar() {
                  onchange="actualizarCampo(${fila.id}, 'salario', this.value)">
         </td>
         <td>
-          <input type="number" min="0" step="0.01" value="${(Number(fila.disponibilidad) || 0).toFixed(2)}" 
-                 data-id="${fila.id}" data-campo="disponibilidad"
+          <input type="number" min="0" step="0.01" value="${valorOpcional(fila.disponibilidad)}" 
+                 data-id="${fila.id}" data-campo="disponibilidad" placeholder="—"
                  oninput="capturarEdicionEnVivo(${fila.id}, 'disponibilidad', this.value)"
                  onchange="actualizarCampo(${fila.id}, 'disponibilidad', this.value)">
         </td>
-        <td><span id="faltan-${fila.id}">${fmt(Math.max(0, fila.salario - fila.disponibilidad))}</span></td>
+        <td><span id="faltan-${fila.id}">${fmt(Math.max(0, fila.salario - (Number(fila.disponibilidad) || 0)))}</span></td>
         <td>
-          <span id="pct-${fila.id}" class="badge ${getBadgeClass(fila.salario, fila.disponibilidad)}">
-            ${getPct(fila.salario, fila.disponibilidad)}%
-          </span>
+          ${fila.disponibilidad == null
+            ? '<span class="badge badge-neutro">—</span>'
+            : `<span id="pct-${fila.id}" class="badge ${getBadgeClass(fila.salario, fila.disponibilidad)}">${getPct(fila.salario, fila.disponibilidad)}%</span>`}
         </td>
       `;
       tbody.appendChild(tr);
@@ -1101,9 +1110,11 @@ function aplicarValorCampo(id, campo, valor) {
   }
   else if (campo === "salario") {
     fila.salario = parseFloat(valor) || 0;
-    fila.disponibilidad = fila.salario;
   }
-  else if (campo === "disponibilidad") fila.disponibilidad = parseFloat(valor) || 0;
+  else if (campo === "disponibilidad") {
+    const n = parseFloat(valor);
+    fila.disponibilidad = isNaN(n) ? null : n;
+  }
   else fila[campo] = valor;
 
   return true;
@@ -1369,7 +1380,7 @@ function agregarFila() {
     trabajadores: 0,
     trabajadoresConSalario: 0,
     salario: 0,
-    disponibilidad: 0,
+    disponibilidad: null,
     esDireccion: false,
     esNueva: true
   });
